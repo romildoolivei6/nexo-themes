@@ -21,14 +21,13 @@ O segundo comando mostra a chave pública, que vai em `PublicKey`, no arquivo `s
 1. Atualize `Version` em `Directory.Build.props`.
 2. Descreva as mudanças no `CHANGELOG.md`, em uma seção `## [x.y.z]`. Esse texto aparece no aplicativo.
 3. Envie para `main` e espere a compilação passar.
-4. Crie a tag:
+4. Crie a versão, de um destes modos:
+   - no GitHub, em Releases → Draft a new release, com a tag `v1.0.0`, e toque em **Publish release**;
+   - ou pelo terminal: `git tag v1.0.0` e `git push origin v1.0.0`.
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+O GitHub Actions compila, testa, assina e anexa o instalador, a versão portátil, `atualizacao.json` e a assinatura. Leva cerca de sete minutos.
 
-O GitHub Actions compila, testa, assina e publica o instalador, a versão portátil, `atualizacao.json` e a assinatura.
+Sem o segredo da chave, os arquivos são publicados sem assinatura: servem para instalar, mas o botão "Verificar atualizações" não os oferece.
 
 ## Como o aplicativo confere
 
