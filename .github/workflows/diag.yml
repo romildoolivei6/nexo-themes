@@ -12,4 +12,4 @@ jobs:
         run: try { Set-DisplayResolution -Width 1280 -Height 900 -Force } catch {}; ./diag/run.ps1
       - shell: pwsh
         run: |
-          cd s; git init -q -b diag-${{ matrix.os }}; git add -A; git -c user.name=a -c user.email=a@a commit -qm d; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" diag-${{ matrix.os }}
+          cd s; git init -q -b diag-${{ matrix.os }}; git add -A; git -c user.name=a -c user.email=a@a commit -qm d; dir; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" diag-${{ matrix.os }}
