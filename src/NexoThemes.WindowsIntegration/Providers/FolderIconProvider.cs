@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using NexoThemes.Core.Abstractions;
 using NexoThemes.Core.Common;
 using NexoThemes.Core.Localization;
@@ -9,10 +10,11 @@ namespace NexoThemes.WindowsIntegration.Providers;
 /// <summary>
 /// Ícone de pasta pelo mecanismo nativo: chave IconResource em desktop.ini (oculto + sistema)
 /// e atributo somente leitura na pasta, que é o sinal para o Explorador ler o arquivo.
+/// As pastas do usuário (Documentos, Downloads...) precisam também do valor descrito em <see cref="KnownFolders"/>.
 /// </summary>
 public sealed class FolderIconProvider : IChangeProvider
 {
-    sealed record State(string? Ini, int IniAttributes, int FolderAttributes);
+    sealed record State(string? Ini, int IniAttributes, int FolderAttributes, RegistrySnapshot? Shell = null);
 
     public string Kind => ChangeKinds.Folder;
     static string IniPath(string folder) => Path.Combine(folder, "desktop.ini");
@@ -21,9 +23,10 @@ public sealed class FolderIconProvider : IChangeProvider
     {
         if (!Directory.Exists(key)) throw new DirectoryNotFoundException(key);
         var ini = IniPath(key);
+        var shell = KnownFolders.ByPath(key) is { } known ? RegistrySnapshot.Read(Registry.CurrentUser, KnownFolders.IconKeys(known).Select(k => (k, ""))) : null;
         return File.Exists(ini)
-            ? Json.Write(new State(Convert.ToBase64String(File.ReadAllBytes(ini)), (int)File.GetAttributes(ini), (int)File.GetAttributes(key)))
-            : Json.Write(new State(null, 0, (int)File.GetAttributes(key)));
+            ? Json.Write(new State(Convert.ToBase64String(File.ReadAllBytes(ini)), (int)File.GetAttributes(ini), (int)File.GetAttributes(key), shell))
+            : Json.Write(new State(null, 0, (int)File.GetAttributes(key), shell));
     }
 
     public void Apply(string key, string desired)
@@ -36,6 +39,12 @@ public sealed class FolderIconProvider : IChangeProvider
         ini.SetIcon(icon);
         WriteIni(path, ini.ToBytes(), FileAttributes.Hidden | FileAttributes.System);
         File.SetAttributes(key, File.GetAttributes(key) | FileAttributes.ReadOnly);
+        if (KnownFolders.ByPath(key) is not { } known) return;
+        foreach (var k in KnownFolders.IconKeys(known))
+        {
+            using var r = Registry.CurrentUser.CreateSubKey(k);
+            r.SetValue("", icon + ",0", RegistryValueKind.ExpandString);
+        }
     }
 
     static void WriteIni(string path, byte[] data, FileAttributes attributes)
@@ -83,6 +92,7 @@ public sealed class FolderIconProvider : IChangeProvider
 
         if (((FileAttributes)before.FolderAttributes & FileAttributes.ReadOnly) == 0)
             File.SetAttributes(key, File.GetAttributes(key) & ~FileAttributes.ReadOnly);
+        if (before.Shell is { } shell && shell.Restore(Registry.CurrentUser, after?.Shell, force) > 0) return RestoreOutcome.KeptExternalChange;
         return RestoreOutcome.Restored;
     }
 

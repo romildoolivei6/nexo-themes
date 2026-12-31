@@ -62,6 +62,26 @@ public sealed class WindowsIntegrationTests : IDisposable
     }
 
     [WindowsFact]
+    public async Task Pastas_do_usuario_mudam_no_explorador_e_voltam()
+    {
+        var folders = _windows.KnownFolders();
+        Assert.Equal(6, folders.Count);
+        // Cada pasta é lida na mesma resolução; a imagem precisa mudar para a nossa e depois voltar à original.
+        byte[] Look(string path) => _lab.Renderer.DecodeSquare(_windows.ShellIconPng(path, 48)!, 48).Rgba;
+        double Distance(byte[] a, byte[] b) => a.Zip(b, (x, y) => Math.Abs(x - y)).Average();
+        var sample = _lab.Temp["amostra"];
+        Directory.CreateDirectory(sample);
+        var icon = Icon();
+        await Apply(new ChangeRequest(ChangeKinds.Folder, sample, "amostra", Req(icon)));
+        var ours = Look(sample);
+        var before = folders.ToDictionary(f => f.Path, f => Look(f.Path));
+        await Apply([.. folders.Select(f => new ChangeRequest(ChangeKinds.Folder, f.Path, f.Label, Req(icon)))]);
+        Assert.All(folders, f => Assert.True(Distance(ours, Look(f.Path)) < 6, $"{f.Label} não mudou"));
+        await RestoreAll();
+        Assert.All(folders, f => Assert.True(Distance(before[f.Path], Look(f.Path)) < 6, $"{f.Label} não voltou"));
+    }
+
+    [WindowsFact]
     public async Task Pasta_com_desktop_ini_volta_byte_a_byte()
     {
         var dir = _lab.Temp["Com ini"];

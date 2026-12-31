@@ -68,8 +68,10 @@ if ($Aplicar) {
     Start-Process $App -ArgumentList '--pagina', 'restauracao' -Wait
     Foto 'aplicado-restauracao' 3000
     [Janela]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
-    Start-Process explorer.exe 'shell:MyComputerFolder'
-    Start-Sleep 6
+    (New-Object -ComObject Shell.Application).MinimizeAll()
+    Start-Sleep 1
+    Start-Process explorer.exe $env:USERPROFILE
+    Start-Sleep 7
     $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
     $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)

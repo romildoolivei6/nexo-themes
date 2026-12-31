@@ -9,16 +9,6 @@ namespace NexoThemes.WindowsIntegration;
 
 public sealed class WindowsEnvironment(IImageRenderer renderer) : IWindowsEnvironment
 {
-    static readonly (string Slot, string Label, Guid Id)[] Known =
-    [
-        ("folder.documents", "Documentos", new("FDD39AD0-238F-46AF-ADB4-6C85480369C7")),
-        ("folder.downloads", "Downloads", new("374DE290-123F-4565-9164-39C4925E467B")),
-        ("folder.pictures", "Imagens", new("33E28130-4E1E-4676-835A-98395C3BC3BB")),
-        ("folder.music", "Músicas", new("4BD8D571-6D19-48D3-BE97-422220080E43")),
-        ("folder.videos", "Vídeos", new("18989B1D-99B5-455B-841C-AB7C74E4DDFC")),
-        ("folder.desktop", "Área de Trabalho", new("B4BFCC3A-DB2C-424C-B029-7FE99A87C641")),
-    ];
-
     public WindowsVersionInfo Version { get; } = DetectVersion();
 
     static WindowsVersionInfo DetectVersion()
@@ -29,7 +19,7 @@ public sealed class WindowsEnvironment(IImageRenderer renderer) : IWindowsEnviro
     }
 
     public IReadOnlyList<KnownFolderInfo> KnownFolders() =>
-        [.. Known.Select(k => (k, Path: Shell.KnownFolder(k.Id))).Where(x => x.Path is not null && Directory.Exists(x.Path))
+        [.. NexoThemes.WindowsIntegration.KnownFolders.All.Select(k => (k, Path: Shell.KnownFolder(k.Id))).Where(x => x.Path is not null && Directory.Exists(x.Path))
             .Select(x => new KnownFolderInfo(x.k.Slot, Loc.T(x.k.Label), x.Path!))];
 
     public IReadOnlyList<DriveDescription> Drives()
@@ -98,7 +88,7 @@ public sealed class WindowsEnvironment(IImageRenderer renderer) : IWindowsEnviro
                 if (Path.GetExtension(f).ToLowerInvariant() is ".lnk" or ".url")
                     list.Add(new(f, Path.GetFileNameWithoutExtension(f), writable));
         }
-        Add(Shell.KnownFolder(Known[^1].Id), true);
+        Add(Shell.KnownFolder(NexoThemes.WindowsIntegration.KnownFolders.All[^1].Id), true);
         // Área de trabalho pública: alterar exigiria administrador e afetaria os outros usuários.
         Add(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), false);
         return [.. list.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)];
