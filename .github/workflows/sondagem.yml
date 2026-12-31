@@ -1,0 +1,32 @@
+name: sondagem
+on: { push: { branches: [sondagem] } }
+jobs:
+  p:
+    strategy: { matrix: { os: [windows-2025, windows-2022] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          [Environment]::OSVersion.VersionString
+          dotnet --list-sdks
+          foreach($p in 'SkiaSharp','Svg.Skia','xunit','xunit.runner.visualstudio','Microsoft.NET.Test.Sdk'){ dotnet package search $p --exact-match --format json | ConvertFrom-Json | % { $_.searchResult.packages | select -last 3 | % { "$p $($_.version)" } } }
+          Get-ChildItem "C:\Program Files (x86)\Inno Setup 6" -Filter ISCC.exe -ErrorAction SilentlyContinue | % { $_.VersionInfo.ProductVersion }
+          Get-ChildItem "C:\Program Files (x86)\Inno Setup 6\Languages" -ErrorAction SilentlyContinue | % Name
+          Test-Path C:\Windows\Fonts\SegoeIcons.ttf; Test-Path C:\Windows\Fonts\SegUIVar.ttf; Test-Path C:\Windows\Fonts\segmdl2.ttf
+          Get-Process explorer -ErrorAction SilentlyContinue | select Id,SessionId; "sess $((Get-Process -Id $PID).SessionId)"
+          Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue
+          Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | select Bounds,DeviceName
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue
+          (Get-ItemProperty 'HKCU:\Control Panel\Cursors').'(default)'
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep 2
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "$b"
+          $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0,0,0,0,$bmp.Size); $bmp.Save("$pwd\tela.png")
+      - uses: actions/upload-artifact@v4
+        with: { name: "tela-${{ matrix.os }}", path: tela.png }
