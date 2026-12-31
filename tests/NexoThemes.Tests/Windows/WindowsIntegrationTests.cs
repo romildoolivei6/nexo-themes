@@ -64,9 +64,8 @@ public sealed class WindowsIntegrationTests : IDisposable
     [WindowsFact]
     public async Task Pastas_do_usuario_mudam_no_explorador_e_voltam()
     {
-        Assert.Equal(6, _windows.KnownFolders().Count);
-        var folders = _windows.KnownFolders().Concat(_windows.OtherProfileFolders()).ToList();
-        Assert.True(folders.Count > 6);
+        var folders = _windows.KnownFolders();
+        Assert.Equal(6, folders.Count);
         // Cada pasta é lida na mesma resolução; a imagem precisa mudar para a nossa e depois voltar à original.
         byte[] Look(string path) => _lab.Renderer.DecodeSquare(_windows.ShellIconPng(path, 48)!, 48).Rgba;
         double Distance(byte[] a, byte[] b) => a.Zip(b, (x, y) => Math.Abs(x - y)).Average();
@@ -141,6 +140,19 @@ public sealed class WindowsIntegrationTests : IDisposable
         await RestoreAll();
         using var after = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\C");
         Assert.Null(after);
+    }
+
+    [WindowsFact]
+    public async Task Demais_pastas_do_perfil_mudam_e_voltam()
+    {
+        var folders = _windows.OtherProfileFolders();
+        Assert.NotEmpty(folders);
+        var icon = Icon();
+        await Apply([.. folders.Select(f => new ChangeRequest(ChangeKinds.Folder, f.Path, f.Label, Req(icon)))]);
+        // Lido em outro processo: este já guardou os ícones anteriores em memória.
+        Assert.All(folders, f => Assert.True(Fresh(f.Path).Contains(icon, StringComparison.OrdinalIgnoreCase), $"{f.Label}: {Fresh(f.Path)}"));
+        await RestoreAll();
+        Assert.All(folders, f => Assert.False(Fresh(f.Path).Contains(icon, StringComparison.OrdinalIgnoreCase), f.Label));
     }
 
     [WindowsFact]
