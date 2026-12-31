@@ -40,12 +40,13 @@ function Foto($nome, $espera) {
     $g.Dispose(); $bmp.Dispose()
 }
 Foto 'inicio' 5000
+$p.Refresh(); "Memória na tela inicial: {0:N0} MB em uso, {1:N0} MB privados" -f ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB)
 $telas = [ordered]@{ temas = 3000; 'tema:aurora' = 6000; pastas = 3000; unidades = 2500; icones = 20000; papeis = 4000; cursores = 4000; 'meus-temas' = 2000; editor = 6000; restauracao = 2000; configuracoes = 2000 }
 foreach ($t in $telas.Keys) {
     Start-Process $App -ArgumentList '--pagina', $t -Wait
     Foto ($t -replace 'tema:.*', 'tema') $telas[$t]
 }
-$p.Refresh(); "Memória em uso: {0:N0} MB" -f ($p.WorkingSet64 / 1MB)
+$p.Refresh(); "Memória após abrir todas as telas: {0:N0} MB em uso, {1:N0} MB privados" -f ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB)
 $p.CloseMainWindow() | Out-Null
 if (-not $p.WaitForExit(8000)) { $p.Kill() }
 $registro = Get-ChildItem (Join-Path $dados 'Registros') -Filter *.log | Get-Content

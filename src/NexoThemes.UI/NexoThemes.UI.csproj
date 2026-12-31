@@ -9,7 +9,9 @@
     <Description>Personalização visual para Windows 10 e 11</Description>
     <ApplicationIcon>Assets\NexoThemes.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- Aplicativo de janela única: menos memória reservada pelo coletor de lixo. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NexoThemes.Core\NexoThemes.Core.csproj" />
@@ -25,6 +27,9 @@
     <Resource Include="Assets\logo.png" />
     <Content Include="..\..\assets\covers\*.jpg" Link="Recursos\covers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\wallpapers\*.jpg" Link="Recursos\wallpapers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.IO" />

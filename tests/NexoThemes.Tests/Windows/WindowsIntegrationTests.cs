@@ -174,11 +174,12 @@ public sealed class WindowsIntegrationTests : IDisposable
         await RestoreAll();
         Assert.Equal(before, new AppearanceProvider().Capture("colors"));
 
-        await Apply(new ChangeRequest(ChangeKinds.Appearance, "colors", "Cores", Json.Write(new AppearanceSettings { Apps = AppearanceMode.Dark })));
-        using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) k.SetValue("AppsUseLightTheme", 1, RegistryValueKind.DWord);
+        await Apply(new ChangeRequest(ChangeKinds.Appearance, "colors", "Cores", Json.Write(new AppearanceSettings { Apps = AppearanceMode.Dark, Accent = Rgb.Parse("#3F7A3A") })));
+        const string dwm = @"Software\Microsoft\Windows\DWM";
+        using (var k = Registry.CurrentUser.CreateSubKey(dwm)) k.SetValue("AccentColor", unchecked((int)0xFF112233), RegistryValueKind.DWord); // o usuário escolheu outra cor em Configurações
         var r = await _engine.RestoreAllAsync();
         Assert.Single(r.Kept);
-        Assert.Equal(1, Color("AppsUseLightTheme"));
+        using (var k = Registry.CurrentUser.OpenSubKey(dwm)) Assert.Equal(unchecked((int)0xFF112233), k!.GetValue("AccentColor"));
         await _engine.RestoreAllAsync(force: true);
         Assert.Equal(before, new AppearanceProvider().Capture("colors"));
     }

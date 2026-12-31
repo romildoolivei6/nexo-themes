@@ -19,6 +19,7 @@ jobs:
   compilar:
     runs-on: windows-2025
     timeout-minutes: 40
+    permissions: { contents: write } # grava as capturas no ramo "capturas"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -54,6 +55,20 @@ jobs:
           if ($s.ExitCode) { throw "Desinstalador: código $($s.ExitCode)" }
           if (Test-Path "$dir\NexoThemes.exe") { throw 'O programa continua instalado.' }
           if (Test-Path 'HKCU:\Software\Classes\NexoThemes.Tema') { throw 'A associação de arquivos não foi removida.' }
+      - name: Guardar capturas
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' && github.ref == 'refs/heads/main' }}
+        shell: pwsh
+        run: |
+          $pasta = Join-Path $env:RUNNER_TEMP 'capturas'
+          New-Item $pasta -ItemType Directory | Out-Null
+          Copy-Item artifacts\capturas $pasta\escuro -Recurse -ErrorAction SilentlyContinue
+          Copy-Item artifacts\capturas-claro $pasta\claro -Recurse -ErrorAction SilentlyContinue
+          Get-ChildItem artifacts -File | ForEach-Object { '{0}  {1}  {2}' -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), $_.Length, $_.Name } | Set-Content $pasta\arquivos.txt
+          Set-Location $pasta
+          git init -q -b capturas
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Capturas de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -92,11 +107,17 @@ jobs:
         run: |
           versao="${GITHUB_REF_NAME#v}"
           grep -q "<Version>$versao</Version>" Directory.Build.props || { echo "::error::A tag $versao não corresponde à versão do projeto."; exit 1; }
-          [ -n "$CHAVE_ATUALIZACAO" ] || { echo "::error::Cadastre o segredo NEXO_CHAVE_ATUALIZACAO (docs/PUBLICACAO.md)."; exit 1; }
-          umask 077; printf '%s\n' "$CHAVE_ATUALIZACAO" > "$RUNNER_TEMP/chave.pem"
-          CHAVE="$RUNNER_TEMP/chave.pem" bash build/assinar.sh pacote/artifacts "$versao"
-          rm -f "$RUNNER_TEMP/chave.pem"
+          assinatura=""
+          if [ -n "$CHAVE_ATUALIZACAO" ]; then
+            umask 077; printf '%s\n' "$CHAVE_ATUALIZACAO" > "$RUNNER_TEMP/chave.pem"
+            CHAVE="$RUNNER_TEMP/chave.pem" bash build/assinar.sh pacote/artifacts "$versao"
+            rm -f "$RUNNER_TEMP/chave.pem"
+            assinatura="atualizacao.json atualizacao.json.sig"
+          else
+            # Serve para a primeira instalação; quem já tem o programa só recebe versões assinadas.
+            echo "::warning::Sem o segredo NEXO_CHAVE_ATUALIZACAO, esta versão não será oferecida como atualização (docs/PUBLICACAO.md)."
+          fi
           awk -v v="$versao" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notas.md
           cd pacote/artifacts
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Nexo Themes $versao" --notes-file ../../notas.md \
-            NexoThemesSetup.exe NexoThemes-Portatil.zip atualizacao.json atualizacao.json.sig
+            NexoThemesSetup.exe NexoThemes-Portatil.zip $assinatura

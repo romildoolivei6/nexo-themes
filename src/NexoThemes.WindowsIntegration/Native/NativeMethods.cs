@@ -119,7 +119,7 @@ interface IDesktopWallpaper
     void Enable([MarshalAs(UnmanagedType.Bool)] bool enable);
 }
 
-[ComImport, Guid("C2CF3110-460E-4fc1-B9D0-8A1C12C9CC7B")] class DesktopWallpaperClass;
+[ComImport, Guid("C2CF3110-460E-4fc1-B9D0-8A1C0C9CC4BD")] class DesktopWallpaperClass;
 
 [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IShellLinkW
