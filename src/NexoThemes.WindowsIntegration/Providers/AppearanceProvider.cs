@@ -99,7 +99,16 @@ public sealed class AppearanceProvider : IChangeProvider
 
     public RestoreOutcome Restore(string key, string original, string? applied, bool force)
     {
-        var kept = Json.Read<RegistrySnapshot>(original).Restore(Registry.CurrentUser, applied is null ? null : Json.Read<RegistrySnapshot>(applied), force);
+        var before = Json.Read<RegistrySnapshot>(original);
+        var after = applied is null ? null : Json.Read<RegistrySnapshot>(applied);
+        var now = RegistrySnapshot.Read(Registry.CurrentUser, Values);
+        // A cor de destaque são vários valores que o próprio Windows mantém em sincronia. Vale a cor em si:
+        // se ela mudou por fora, o grupo inteiro fica; se não mudou, o grupo inteiro volta.
+        static bool IsAccent(RegistryItem i) => i.Key == Accent || i.Key == Desktop || i.Key == Dwm && i.Name != "ColorPrevalence";
+        var keepAccent = !force && after is not null && now.Find(Dwm, "AccentColor")?.Data != after.Find(Dwm, "AccentColor")?.Data;
+        var kept = new RegistrySnapshot([.. before.Items.Where(i => !IsAccent(i))]).Restore(Registry.CurrentUser, after, force);
+        if (keepAccent) kept++;
+        else new RegistrySnapshot([.. before.Items.Where(IsAccent)]).Restore(Registry.CurrentUser, after, force: true);
         return kept > 0 ? RestoreOutcome.KeptExternalChange : RestoreOutcome.Restored;
     }
 

@@ -42,8 +42,10 @@
       <DockPanel Grid.Column="2">
         <TextBlock DockPanel.Dock="Top" Text="{s:T 'Histórico'}" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
         <Border Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
+          <Grid>
+          <TextBlock Text="{s:T 'Nenhuma alteração ainda.'}" Style="{StaticResource Secondary}" Margin="10" Visibility="{Binding NoHistory, Converter={StaticResource Has}}" />
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl ItemsSource="{Binding History}" Focusable="False" MinHeight="36">
+            <ItemsControl ItemsSource="{Binding History}" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <DockPanel Margin="10,7,6,7">
@@ -57,6 +59,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
+          </Grid>
         </Border>
       </DockPanel>
     </Grid>

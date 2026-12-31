@@ -31,7 +31,7 @@ public sealed class SettingsViewModel : PageViewModel
         _theme = Themes.First(t => t.Value == s.Settings.Current.Theme);
         _language = Languages.FirstOrDefault(l => l.Value == s.Settings.Current.Language) ?? Languages[0];
         RestartNow = new(() => Restart());
-        OpenRestore = new(() => main.Show(main.Restore));
+        OpenRestore = new(() => main.ShowRestore());
         OpenLibrary = new(() => s.Dialogs.OpenFolder(s.Paths.Library));
         OpenLogs = new(() => s.Dialogs.OpenFolder(s.Paths.Logs));
         ChangeLibrary = new(async () =>

@@ -176,7 +176,13 @@ public sealed class WindowsIntegrationTests : IDisposable
 
         await Apply(new ChangeRequest(ChangeKinds.Appearance, "colors", "Cores", Json.Write(new AppearanceSettings { Apps = AppearanceMode.Dark, Accent = Rgb.Parse("#3F7A3A") })));
         const string dwm = @"Software\Microsoft\Windows\DWM";
-        using (var k = Registry.CurrentUser.CreateSubKey(dwm)) k.SetValue("AccentColor", unchecked((int)0xFF112233), RegistryValueKind.DWord); // o usuário escolheu outra cor em Configurações
+        // O usuário escolhe outra cor em Configurações, que grava todos os valores do grupo.
+        using (var k = Registry.CurrentUser.CreateSubKey(dwm)) k.SetValue("AccentColor", unchecked((int)0xFF112233), RegistryValueKind.DWord);
+        using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"))
+        {
+            k.SetValue("AccentColorMenu", unchecked((int)0xFF112233), RegistryValueKind.DWord);
+            k.SetValue("AccentPalette", AppearanceProvider.BuildPalette(Rgb.Parse("#332211")), RegistryValueKind.Binary);
+        }
         var r = await _engine.RestoreAllAsync();
         Assert.Single(r.Kept);
         using (var k = Registry.CurrentUser.OpenSubKey(dwm)) Assert.Equal(unchecked((int)0xFF112233), k!.GetValue("AccentColor"));

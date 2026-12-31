@@ -5,7 +5,9 @@
              xmlns:s="clr-namespace:NexoThemes.UI.Services"
              xmlns:vm="clr-namespace:NexoThemes.UI.ViewModels">
   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-    <StackPanel Margin="36,28,36,40" MaxWidth="860" HorizontalAlignment="Stretch">
+    <Grid Margin="36,28,36,40">
+    <Grid.ColumnDefinitions><ColumnDefinition MaxWidth="860" /></Grid.ColumnDefinitions>
+    <StackPanel>
       <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
 
       <Border Style="{StaticResource Card}" Padding="20,10">
@@ -72,5 +74,6 @@
         </StackPanel>
       </Border>
     </StackPanel>
+    </Grid>
   </ScrollViewer>
 </UserControl>

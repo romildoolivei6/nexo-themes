@@ -22,7 +22,8 @@
     </Style>
   </UserControl.Resources>
   <Viewbox Stretch="Uniform">
-    <Grid Width="960" Height="540" ClipToBounds="True">
+    <Grid Width="960" Height="540">
+      <Grid.Clip><RectangleGeometry Rect="0,0,960,540" RadiusX="16" RadiusY="16" /></Grid.Clip>
       <Rectangle Fill="#1B2430" />
       <c:Pic Source="{Binding Wallpaper}" Mode="{Binding Position}" Decode="1280" />
 
@@ -55,7 +56,9 @@
             <DockPanel LastChildFill="False" Margin="14,0">
               <c:Pic Source="{Binding Folder}" Width="18" Height="18" Decode="32" />
               <TextBlock Text="{s:T 'Explorador de Arquivos'}" Style="{StaticResource WindowText}" Margin="9,0" />
-              <TextBlock DockPanel.Dock="Right" Text="&#xE921;&#x2003;&#xE922;&#x2003;&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="10" Style="{StaticResource WindowText}" />
+              <TextBlock DockPanel.Dock="Right" Text="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="10" Style="{StaticResource WindowText}" />
+              <TextBlock DockPanel.Dock="Right" Text="&#xE922;" FontFamily="{StaticResource IconFont}" FontSize="10" Style="{StaticResource WindowText}" Margin="0,0,20,0" />
+              <TextBlock DockPanel.Dock="Right" Text="&#xE921;" FontFamily="{StaticResource IconFont}" FontSize="10" Style="{StaticResource WindowText}" Margin="0,0,20,0" />
             </DockPanel>
           </Border>
           <Border Grid.Row="1" Margin="14,6" CornerRadius="5" BorderThickness="1" BorderBrush="#28808080">

@@ -9,9 +9,7 @@
       <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*" MinWidth="380" /><ColumnDefinition Width="28" /><ColumnDefinition Width="*" MinWidth="250" /></Grid.ColumnDefinitions>
-        <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource StrokeBrush}" VerticalAlignment="Top">
-          <c:DesktopPreview DataContext="{Binding Preview}" MinHeight="200" />
-        </Border>
+        <c:DesktopPreview DataContext="{Binding Preview}" MinHeight="200" VerticalAlignment="Top" />
         <StackPanel Grid.Column="2" VerticalAlignment="Center">
           <TextBlock Text="{s:T 'Aparência atual'}" Style="{StaticResource Secondary}" />
           <TextBlock Text="{Binding AppliedName}" Style="{StaticResource PageTitle}" FontSize="32" Margin="0,2,0,6" />

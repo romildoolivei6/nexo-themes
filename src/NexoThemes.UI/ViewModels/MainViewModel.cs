@@ -83,6 +83,18 @@ public sealed class MainViewModel : ObservableObject
 
     public void Go(string id) => Selected = id == SettingsItem.Id ? SettingsItem : Items.FirstOrDefault(i => i.Id == id) ?? Items[0];
 
+    /// <summary>Marca o item do menu a que pertence uma página interna, sem navegar até ele.</summary>
+    public void Highlight(string id)
+    {
+        if (Set(ref _selected, Items.FirstOrDefault(i => i.Id == id), nameof(Selected))) Raise(nameof(IsSettings));
+    }
+
+    public void ShowRestore()
+    {
+        Highlight("inicio");
+        Show(Restore);
+    }
+
     /// <summary>Abre uma página que não está no menu (detalhe de tema, editor, restauração).</summary>
     public async void Show(PageViewModel page)
     {

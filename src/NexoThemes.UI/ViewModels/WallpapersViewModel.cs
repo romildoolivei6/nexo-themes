@@ -28,7 +28,6 @@ public sealed class WallpapersViewModel : PageViewModel
     Option<string?> _monitor;
     Option<int> _interval;
     bool _favorites, _slideshow, _shuffle;
-    MonitorInfo? _shape;
 
     public WallpapersViewModel(MainViewModel main)
     {
@@ -67,7 +66,7 @@ public sealed class WallpapersViewModel : PageViewModel
     public Option<string> Collection { get => _collection; set { if (value is not null && Set(ref _collection, value)) Raise(nameof(Items)); } }
     public Option<WallpaperPosition> Position { get => _position; set { if (value is not null && Set(ref _position, value)) Raise(nameof(PreviewPosition)); } }
     public WallpaperPosition PreviewPosition => Position.Value;
-    public Option<string?> Monitor { get => _monitor; set { if (value is not null && Set(ref _monitor, value)) UpdateShape(); } }
+    public Option<string?> Monitor { get => _monitor; set { if (value is not null) Set(ref _monitor, value); } }
     public Option<int> Interval { get => _interval; set { if (value is not null) Set(ref _interval, value); } }
     public bool OnlyFavorites { get => _favorites; set { if (Set(ref _favorites, value)) Raise(nameof(Items)); } }
     public bool Shuffle { get => _shuffle; set => Set(ref _shuffle, value); }
@@ -77,8 +76,6 @@ public sealed class WallpapersViewModel : PageViewModel
     public int CheckedCount => _all.Count(e => e.Checked);
     public string ApplyLabel => !Slideshow ? Loc.T("Aplicar") : CheckedCount < 2 ? Loc.T("Marque duas ou mais imagens") : Loc.T("Iniciar com {0} imagens", CheckedCount);
     public bool HasMonitors => Monitors.Count > 2;
-    /// <summary>Proporção do monitor escolhido, para a prévia ficar fiel.</summary>
-    public double Aspect => _shape is { Height: > 0 } m ? (double)m.Width / m.Height : 16d / 9;
     public IReadOnlyList<WallpaperEntry> Items => [.. _all.Where(e => (Collection.Value.Length == 0 || e.Item.Collection == Collection.Value) && (!OnlyFavorites || e.Favorite))];
     public Command Import { get; }
     public Command Apply { get; }
@@ -86,9 +83,6 @@ public sealed class WallpapersViewModel : PageViewModel
     public Command ToggleFavorite { get; }
     public Command Delete { get; }
     public Command MoveToCollection { get; }
-
-    IReadOnlyList<MonitorInfo> _monitorInfo = [];
-    void UpdateShape() { _shape = _monitorInfo.FirstOrDefault(m => m.Id == Monitor.Value) ?? _monitorInfo.FirstOrDefault(); Raise(nameof(Aspect)); }
 
     public override async Task ActivateAsync()
     {
@@ -100,11 +94,9 @@ public sealed class WallpapersViewModel : PageViewModel
         while (Collections.Count > 1) Collections.RemoveAt(1);
         foreach (var c in all.Select(w => w.Collection).Distinct().Order(StringComparer.CurrentCultureIgnoreCase)) Collections.Add(new(c, Loc.T(c)));
         Collection = Collections.FirstOrDefault(c => c.Value == collection) ?? Collections[0];
-        _monitorInfo = monitors;
         while (Monitors.Count > 1) Monitors.RemoveAt(1);
         foreach (var m in monitors) Monitors.Add(new(m.Id, $"{m.Label} ({m.Width} × {m.Height})"));
         Monitor = Monitors.FirstOrDefault(m => m.Value == monitor) ?? Monitors[0];
-        UpdateShape();
         Raise(nameof(HasMonitors)); Raise(nameof(Items)); Raise(nameof(ApplyLabel));
         Selected = _all.FirstOrDefault(e => e.Item.Id == keep) ?? _all.FirstOrDefault();
         Command.Requery();

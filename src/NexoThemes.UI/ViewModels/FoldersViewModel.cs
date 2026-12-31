@@ -39,8 +39,8 @@ public sealed class FoldersViewModel : PageViewModel
     public ObservableCollection<FolderItem> Items { get; } = [];
     public int SelectedCount => Items.Count(i => i.Selected);
     public string ApplyLabel => SelectedCount switch { 0 => Loc.T("Selecione uma pasta"), 1 => Loc.T("Aplicar em 1 pasta"), var n => Loc.T("Aplicar em {0} pastas", n) };
-    /// <summary>Ícone atual da primeira pasta selecionada, para o "antes e depois".</summary>
-    public object? Before => Items.FirstOrDefault(i => i.Selected)?.Icon;
+    /// <summary>Ícone atual da primeira pasta selecionada, ou da primeira da lista, para o "antes e depois".</summary>
+    public object? Before => (Items.FirstOrDefault(i => i.Selected) ?? Items.FirstOrDefault())?.Icon;
     public Command Add { get; }
     public Command Apply { get; }
     public Command Restore { get; }

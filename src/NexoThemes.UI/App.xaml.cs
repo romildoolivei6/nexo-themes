@@ -108,9 +108,9 @@ public partial class App : Application
         var page = Array.IndexOf(args, "--pagina");
         if (page >= 0 && page + 1 < args.Length)
         {
-            if (args[page + 1] == "restauracao") main.Show(main.Restore);
+            if (args[page + 1] == "restauracao") main.ShowRestore();
             else if (args[page + 1].StartsWith("tema:", StringComparison.Ordinal) && _services!.Themes.Find(args[page + 1][5..]) is { } theme) main.Themes.Open(theme);
-            else if (args[page + 1] == "editor") main.Show(new EditorViewModel(main, null));
+            else if (args[page + 1] == "editor") { main.Highlight("meus-temas"); main.Show(new EditorViewModel(main, null)); };
             else main.Go(args[page + 1]);
         }
         var packages = args.Where(a => a.EndsWith(ThemeEngine.ThemePackage.Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(a)).ToList();

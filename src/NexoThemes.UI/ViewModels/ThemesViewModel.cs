@@ -66,7 +66,11 @@ public sealed class ThemesViewModel : PageViewModel
         return r.EncodePng(r.RenderSvg(ThemeEngine.Art.IconArt.Slot("folder.generic", t.Manifest.ArtStyle, t.Manifest.Palette, false), 160));
     }
 
-    public void Open(Theme theme) => _main.Show(new ThemeDetailViewModel(_main, theme));
+    public void Open(Theme theme)
+    {
+        _main.Highlight(theme.Origin == ThemeOrigin.User ? "meus-temas" : "temas");
+        _main.Show(new ThemeDetailViewModel(_main, theme));
+    }
 
     public async Task ApplyAsync(Theme theme, ThemeComponents components, bool includeCustomFolders)
     {
@@ -99,6 +103,7 @@ public sealed class ThemeDetailViewModel : PageViewModel
 {
     readonly MainViewModel _main;
     PreviewModel? _current, _proposed;
+    IReadOnlyList<SlotRow> _icons = [];
     double _split = 0.5;
     bool _includeCustom;
 
@@ -124,6 +129,7 @@ public sealed class ThemeDetailViewModel : PageViewModel
         Duplicate = new(async () =>
         {
             var copy = await main.WorkAsync(Loc.T("Duplicando"), () => main.Services.Themes.Duplicate(theme));
+            main.Highlight("meus-temas");
             main.Show(new EditorViewModel(main, copy));
         });
     }
@@ -135,6 +141,7 @@ public sealed class ThemeDetailViewModel : PageViewModel
     public IReadOnlyList<ComponentChoice> Components { get; }
     public ThemeComponents Selected => Components.Where(c => c.IsOn).Aggregate(ThemeComponents.None, (a, c) => a | c.Component);
     public bool IncludeCustomFolders { get => _includeCustom; set => Set(ref _includeCustom, value); }
+    public IReadOnlyList<SlotRow> Icons { get => _icons; private set => Set(ref _icons, value); }
     public PreviewModel? Current { get => _current; private set => Set(ref _current, value); }
     public PreviewModel? Proposed { get => _proposed; private set => Set(ref _proposed, value); }
     /// <summary>Posição da divisória entre "agora" (esquerda) e "depois" (direita), de 0 a 1.</summary>
@@ -149,6 +156,7 @@ public sealed class ThemeDetailViewModel : PageViewModel
         Current = await Task.Run(() => PreviewModel.FromWindows(s));
         UpdateProposed();
         await Task.Run(() => s.Themes.Materialize(Theme));
+        Icons = [.. IconSlots.All.Where(i => Theme.IconPath(i.Id) is not null).Select(i => new SlotRow(i, Theme.IconPath(i.Id)))];
         UpdateProposed();
     }
 

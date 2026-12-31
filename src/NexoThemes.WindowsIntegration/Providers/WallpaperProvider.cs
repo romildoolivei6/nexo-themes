@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NexoThemes.Core.Abstractions;
 using NexoThemes.Core.Common;
@@ -102,7 +103,22 @@ public sealed class WallpaperProvider(string originalsFolder) : IChangeProvider
         Write(s);
     }
 
-    static void Write(WallpaperState s) => Use(dw =>
+    static void Write(WallpaperState s)
+    {
+        Send(s);
+        // O Explorador troca a imagem em segundo plano. Ler antes disso registraria o estado antigo como se fosse o novo.
+        for (var wait = Stopwatch.StartNew(); wait.ElapsedMilliseconds < 6000 && !Reached(s, Read()); ) Thread.Sleep(60);
+    }
+
+    static bool Reached(WallpaperState wanted, WallpaperState now)
+    {
+        if (wanted.Slideshow) return now.Slideshow && now.SlideshowImages.Count == wanted.SlideshowImages.Count;
+        if (now.Slideshow) return false;
+        var single = wanted.Monitors.Count == 1 && wanted.Monitors[0].MonitorId.Length == 0 ? wanted.Monitors[0].Path : null;
+        return now.Monitors.All(m => (single ?? wanted.Monitors.FirstOrDefault(w => w.MonitorId == m.MonitorId)?.Path ?? m.Path).Equals(m.Path, StringComparison.OrdinalIgnoreCase));
+    }
+
+    static void Send(WallpaperState s) => Use(dw =>
     {
         dw.SetBackgroundColor(s.BackgroundColor);
         if (s.Slideshow && s.SlideshowImages.Count > 0)

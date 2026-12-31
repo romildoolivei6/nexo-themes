@@ -12,7 +12,16 @@
     </DockPanel>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="324" /></Grid.ColumnDefinitions>
-      <c:CompareView Before="{Binding Current}" After="{Binding Proposed}" Split="{Binding Split}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+          <c:CompareView Before="{Binding Current}" After="{Binding Proposed}" Split="{Binding Split}" HorizontalAlignment="Left" />
+          <TextBlock Text="{s:T 'Ícones deste tema'}" Style="{StaticResource SectionTitle}" Margin="0,22,0,10" />
+          <ItemsControl ItemsSource="{Binding Icons}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate><c:Pic Source="{Binding Path}" Width="46" Height="46" Decode="96" Margin="0,0,14,12" ToolTip="{Binding Label}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
       <DockPanel Grid.Column="1" Margin="24,0,0,0">
         <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
           <Button Content="{s:T 'Aplicar tema'}" Style="{StaticResource Accent}" Command="{Binding Apply}" HorizontalAlignment="Stretch" />

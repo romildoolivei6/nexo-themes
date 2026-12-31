@@ -33,7 +33,8 @@ public sealed class RestoreViewModel : PageViewModel
 
     public override string Title => Loc.T("Restauração");
     public IReadOnlyList<ChangedItem> Items { get => _items; private set { Set(ref _items, value); Raise(nameof(IsClean)); Raise(nameof(Summary)); } }
-    public IReadOnlyList<HistoryItem> History { get => _history; private set => Set(ref _history, value); }
+    public IReadOnlyList<HistoryItem> History { get => _history; private set { Set(ref _history, value); Raise(nameof(NoHistory)); } }
+    public bool NoHistory => History.Count == 0;
     public bool IsClean => Items.Count == 0;
     public string Summary => Items.Count switch { 0 => Loc.T("O Windows está no estado original."), 1 => Loc.T("1 item personalizado."), var n => Loc.T("{0} itens personalizados.", n) };
     public Command Back { get; }

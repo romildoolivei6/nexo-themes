@@ -123,7 +123,7 @@
         </StackPanel>
       </ScrollViewer>
       <StackPanel Grid.Column="1" Margin="14,0,0,0">
-        <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource StrokeBrush}"><c:DesktopPreview DataContext="{Binding Preview}" /></Border>
+        <c:DesktopPreview DataContext="{Binding Preview}" />
       </StackPanel>
     </Grid>
   </DockPanel>

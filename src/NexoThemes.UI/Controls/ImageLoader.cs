@@ -10,9 +10,10 @@ public sealed record LoadedImage(ImageSource[] Frames, int PixelWidth, int Pixel
 /// <summary>Carrega miniaturas fora da thread de interface, com limite de trabalho simultâneo e cache em memória.</summary>
 public static class ImageLoader
 {
-    const int MaxEntries = 700;
+    /// <summary>Teto do cache, em bytes de pixels decodificados.</summary>
+    const long MaxBytes = 56L * 1024 * 1024;
     static readonly SemaphoreSlim Slots = new(Math.Clamp(Environment.ProcessorCount - 1, 2, 6));
-    static readonly ConcurrentDictionary<string, (Task<LoadedImage?> Task, long Used)> Cache = new();
+    static readonly ConcurrentDictionary<string, (Task<LoadedImage?> Task, long Used, long Cost)> Cache = new();
     static long _clock;
     public static IconFactory? Icons { get; set; }
 
@@ -23,11 +24,22 @@ public static class ImageLoader
         long stamp;
         try { stamp = File.GetLastWriteTimeUtc(path).Ticks; } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return Task.FromResult<LoadedImage?>(null); }
         var key = $"{path}|{stamp}|{size}";
-        var entry = Cache.AddOrUpdate(key, _ => (Read(path, size), Interlocked.Increment(ref _clock)), (_, e) => (e.Task, Interlocked.Increment(ref _clock)));
-        if (Cache.Count > MaxEntries)
-            foreach (var old in Cache.OrderBy(c => c.Value.Used).Take(MaxEntries / 4)) Cache.TryRemove(old.Key, out _);
+        var entry = Cache.AddOrUpdate(key, _ => (Read(path, size), Interlocked.Increment(ref _clock), Cost(path, size)), (_, e) => (e.Task, Interlocked.Increment(ref _clock), e.Cost));
+        var total = Cache.Sum(c => c.Value.Cost);
+        if (total > MaxBytes)
+            foreach (var old in Cache.OrderBy(c => c.Value.Used))
+            {
+                if (total < MaxBytes * 3 / 4) break;
+                if (Cache.TryRemove(old.Key, out var gone)) total -= gone.Cost;
+            }
         return entry.Task;
     }
+
+    /// <summary>Estimativa pelo tamanho pedido; imagens de fundo são 16:9 e cursores animados têm vários quadros.</summary>
+    static long Cost(string path, int size) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".ico" or ".cur" => 4L * size * size, ".ani" => 64L * size * size, _ => 4L * size * size * 9 / 16,
+    };
 
     static async Task<LoadedImage?> Read(string path, int size)
     {

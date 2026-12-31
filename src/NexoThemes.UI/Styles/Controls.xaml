@@ -260,7 +260,8 @@
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
           <Grid Margin="0,0,24,0" Background="Transparent">
-            <ContentPresenter ContentSource="Header" Margin="0,6,0,10" />
+            <!-- O negrito fica só no título: o conteúdo da aba herdaria a fonte do TabItem. -->
+            <ContentPresenter x:Name="title" ContentSource="Header" Margin="0,6,0,10" />
             <Border x:Name="line" Height="3" CornerRadius="1.5" VerticalAlignment="Bottom" Background="{DynamicResource AccentBrush}" Visibility="Hidden" />
           </Grid>
           <ControlTemplate.Triggers>
@@ -268,7 +269,7 @@
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="line" Property="Visibility" Value="Visible" />
               <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-              <Setter Property="FontWeight" Value="SemiBold" />
+              <Setter TargetName="title" Property="TextElement.FontWeight" Value="SemiBold" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -294,7 +295,7 @@
           <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
             <Grid>
               <TextBlock x:Name="hint" Text="{TemplateBinding Tag}" Margin="11,0" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" IsHitTestVisible="False" Visibility="Collapsed" />
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

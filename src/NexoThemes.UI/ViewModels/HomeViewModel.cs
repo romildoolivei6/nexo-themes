@@ -14,7 +14,7 @@ public sealed class HomeViewModel : PageViewModel
     {
         _main = main;
         OpenThemes = new(() => main.Go("temas"));
-        OpenRestore = new(() => main.Show(main.Restore));
+        OpenRestore = new(() => main.ShowRestore());
         UndoLast = new(() => main.RunAsync(Loc.T("Desfazendo"), _ => main.Services.Engine.UndoLastAsync(), Loc.T("Última alteração desfeita."), undo: false), () => CanUndo);
         OpenTheme = Command.Of<ThemeCard>(c => main.Themes.Open(c.Theme));
     }

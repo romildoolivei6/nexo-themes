@@ -2,7 +2,7 @@
   Abre o aplicativo compilado e fotografa cada tela real. Grava em docs\capturas.
   Uso: .\build\capturas.ps1 -App artifacts\app\NexoThemes.exe
 #>
-param([Parameter(Mandatory)][string]$App, [string]$Destino = 'docs\capturas', [string]$Tema = 'Dark')
+param([Parameter(Mandatory)][string]$App, [string]$Destino = 'docs\capturas', [string]$Tema = 'Dark', [string]$Aplicar = '')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
@@ -11,6 +11,8 @@ public static class Janela {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int a, bool r);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int s);
   public struct RECT { public int L, T, R, B; }
 }
@@ -18,14 +20,22 @@ public static class Janela {
 [Janela]::SetProcessDPIAware() | Out-Null
 $App = (Resolve-Path $App).Path
 New-Item $Destino -ItemType Directory -Force | Out-Null
-$dados = Join-Path ([IO.Path]::GetTempPath()) ('nexo-capturas-' + [guid]::NewGuid().ToString('N'))
-New-Item $dados -ItemType Directory | Out-Null
-$env:NEXOTHEMES_DADOS = $dados
+if ($Aplicar) {
+    # Usa os dados reais do usuário, para o desinstalador ter o que restaurar.
+    $dados = Join-Path $env:LOCALAPPDATA 'NexoThemes'
+    Remove-Item Env:NEXOTHEMES_DADOS -ErrorAction SilentlyContinue
+} else {
+    $dados = Join-Path ([IO.Path]::GetTempPath()) ('nexo-capturas-' + [guid]::NewGuid().ToString('N'))
+    $env:NEXOTHEMES_DADOS = $dados
+}
+New-Item $dados -ItemType Directory -Force | Out-Null
 @{ theme = $Tema.ToLower(); windowWidth = 1280; windowHeight = 820 } | ConvertTo-Json | Set-Content (Join-Path $dados 'configuracoes.json') -Encoding utf8
 $p = Start-Process $App -PassThru
 for ($i = 0; $i -lt 60 -and -not $p.MainWindowHandle; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited) { throw "O aplicativo encerrou ao abrir (código $($p.ExitCode))." } }
 if (-not $p.MainWindowHandle) { throw 'A janela não apareceu.' }
 [Janela]::MoveWindow($p.MainWindowHandle, 40, 30, 1280, 820, $true) | Out-Null
+
+[Janela]::SetCursorPos(1910, 1070) | Out-Null
 
 function Foto($nome, $espera) {
     Start-Sleep -Milliseconds $espera
@@ -38,6 +48,38 @@ function Foto($nome, $espera) {
     $g.CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)
     $bmp.Save((Join-Path (Resolve-Path $Destino) "$nome.png"))
     $g.Dispose(); $bmp.Dispose()
+}
+if ($Aplicar) {
+    # Clica no botão da janela, como uma pessoa faria.
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    Start-Process $App -ArgumentList '--pagina', "tema:$Aplicar" -Wait
+    Start-Sleep 6
+    $janela = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+    function Clicar($nome) {
+        $c = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $nome
+        $b = $janela.FindAll([System.Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button } | Select-Object -First 1
+        if (-not $b) { throw "Botão não encontrado: $nome" }
+        $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    Clicar 'Aplicar tema'
+    Foto 'aplicado' 9000
+    Start-Process $App -ArgumentList '--pagina', 'inicio' -Wait
+    Foto 'aplicado-inicio' 4000
+    Start-Process $App -ArgumentList '--pagina', 'restauracao' -Wait
+    Foto 'aplicado-restauracao' 3000
+    [Janela]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
+    Start-Process explorer.exe 'shell:MyComputerFolder'
+    Start-Sleep 6
+    $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
+    $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+    $bmp.Save((Join-Path (Resolve-Path $Destino) 'aplicado-windows.png'))
+    $p.CloseMainWindow() | Out-Null
+    if (-not $p.WaitForExit(8000)) { $p.Kill() }
+    $registro = Get-ChildItem (Join-Path $dados 'Registros') -Filter *.log | Get-Content
+    $registro
+    if ($registro -match ' ERRO ') { throw 'O registro do aplicativo contém erros.' }
+    return
 }
 Foto 'inicio' 5000
 $p.Refresh(); "Memória na tela inicial: {0:N0} MB em uso, {1:N0} MB privados" -f ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB)
