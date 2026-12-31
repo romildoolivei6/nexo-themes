@@ -8,8 +8,8 @@
   </ItemGroup>
   <!-- "SemPacotes" compila o restante do projeto sem acesso ao NuGet. -->
   <ItemGroup Condition="'$(SemPacotes)' != 'true'">
-    <PackageReference Include="SkiaSharp" Version="3.119.1" />
-    <PackageReference Include="Svg.Skia" Version="3.2.1" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="Svg.Skia" Version="5.1.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(SemPacotes)' == 'true'">
     <Compile Remove="SkiaRenderer.cs" />

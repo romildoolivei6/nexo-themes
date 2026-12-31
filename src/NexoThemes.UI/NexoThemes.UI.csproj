@@ -9,8 +9,6 @@
     <Description>Personalização visual para Windows 10 e 11</Description>
     <ApplicationIcon>Assets\NexoThemes.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <TieredPGO>true</TieredPGO>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
   <ItemGroup>

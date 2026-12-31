@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1416;xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NexoThemes.Core\NexoThemes.Core.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.Infrastructure\NexoThemes.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.Backup\NexoThemes.Backup.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.IconManager\NexoThemes.IconManager.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.ThemeEngine\NexoThemes.ThemeEngine.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.Updater\NexoThemes.Updater.csproj" />
+    <ProjectReference Include="..\..\src\NexoThemes.WindowsIntegration\NexoThemes.WindowsIntegration.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Permite conferir se todo texto da interface tem tradução. -->
+    <AssemblyMetadata Include="Fontes" Value="$(MSBuildThisFileDirectory)..\..\src" />
+  </ItemGroup>
+</Project>

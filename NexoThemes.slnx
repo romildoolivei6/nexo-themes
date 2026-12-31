@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NexoThemes.Core/NexoThemes.Core.csproj" />
+    <Project Path="src/NexoThemes.Infrastructure/NexoThemes.Infrastructure.csproj" />
+    <Project Path="src/NexoThemes.Backup/NexoThemes.Backup.csproj" />
+    <Project Path="src/NexoThemes.IconManager/NexoThemes.IconManager.csproj" />
+    <Project Path="src/NexoThemes.ThemeEngine/NexoThemes.ThemeEngine.csproj" />
+    <Project Path="src/NexoThemes.WindowsIntegration/NexoThemes.WindowsIntegration.csproj" />
+    <Project Path="src/NexoThemes.Updater/NexoThemes.Updater.csproj" />
+    <Project Path="src/NexoThemes.UI/NexoThemes.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NexoThemes.Tests/NexoThemes.Tests.csproj" />
+  </Folder>
+</Solution>

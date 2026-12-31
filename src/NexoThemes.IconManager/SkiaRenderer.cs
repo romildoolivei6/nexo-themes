@@ -17,7 +17,8 @@ public sealed class SkiaRenderer : IImageRenderer
     public RasterImage RenderSvg(string svg, int size)
     {
         using var doc = new SKSvg();
-        using var picture = doc.FromSvg(svg) ?? throw new NexoException(Loc.T("O arquivo SVG é inválido."));
+        // A imagem pertence ao SKSvg e é liberada junto com ele.
+        var picture = doc.FromSvg(svg) ?? throw new NexoException(Loc.T("O arquivo SVG é inválido."));
         var box = picture.CullRect;
         if (box.Width <= 0 || box.Height <= 0) throw new NexoException(Loc.T("O arquivo SVG é inválido."));
         using var surface = Surface(size, size);

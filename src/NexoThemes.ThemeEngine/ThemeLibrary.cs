@@ -35,7 +35,7 @@ public sealed class ThemeLibrary(AppPaths paths, string assetsFolder, IconFactor
             var m = new ThemeManifest
             {
                 Id = r.Id, Name = r.Name, Description = Loc.T(r.Description), Author = AppInfo.Name, ArtStyle = r.Id, Palette = r.Palette, ShortcutTiles = true,
-                License = new() { Name = "CC BY 4.0", Url = "https://creativecommons.org/licenses/by/4.0/" },
+                License = new() { Name = Loc.T("Livre para usar em temas") },
                 Cover = Path.Combine(assetsFolder, "covers", r.Id + ".jpg"),
                 Wallpapers = [Path.Combine(assetsFolder, "wallpapers", r.Id + ".jpg")],
                 Icons = IconSlots.All.ToDictionary(s => s.Id, s => $"icons/{s.Id}.ico"),
