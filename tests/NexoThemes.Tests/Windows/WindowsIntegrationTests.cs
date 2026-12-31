@@ -26,7 +26,7 @@ public sealed class WindowsIntegrationTests : IDisposable
     public WindowsIntegrationTests()
     {
         _windows = new WindowsEnvironment(_lab.Renderer);
-        _engine = new(_lab.Journal, [new FolderIconProvider(), new DriveIconProvider(), new DriveIconAllUsersProvider(), new SystemIconProvider(),
+        _engine = new(_lab.Journal, [new FolderIconProvider(), new DriveIconProvider(), new DriveIconAllUsersProvider(), new DefaultFolderIconProvider(), new SystemIconProvider(),
             new ShortcutIconProvider(), new WallpaperProvider(_lab.Paths.Originals), new CursorProvider(), new AppearanceProvider()], new NullLog());
     }
 
