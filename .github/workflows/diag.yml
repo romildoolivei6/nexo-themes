@@ -1,0 +1,15 @@
+name: diagnostico
+on: { push: { branches: [diagnostico] } }
+permissions: { contents: write }
+jobs:
+  d:
+    strategy: { fail-fast: false, matrix: { os: [windows-2025, windows-2022] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: try { Set-DisplayResolution -Width 1280 -Height 900 -Force } catch {}; ./diag/run.ps1
+      - shell: pwsh
+        run: |
+          cd s; git init -q -b diag-${{ matrix.os }}; git add -A; git -c user.name=a -c user.email=a@a commit -qm d; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" diag-${{ matrix.os }}
