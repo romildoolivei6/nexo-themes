@@ -33,6 +33,9 @@ public static class IconArt
             "system.recycle.empty" => Bin(m, small, false),
             "system.recycle.full" => Bin(m, small, true),
             "system.network" => Network(m, small),
+            "system.home" => Home(m, small),
+            "system.gallery" => Gallery(m, small),
+            "system.cloud" => Cloud(m, small),
             _ => throw new ArgumentOutOfRangeException(nameof(slot), slot, null),
         };
         return Document(m.Defs, body);
@@ -187,6 +190,46 @@ public static class IconArt
         sb.Append(Path(small ? "M104 124l4 72M152 124l-4 72" : "M94 118l6 84M128 118v84M162 118l-6 84", "none", m.Glyph, small ? 16 : 9));
         if (!full) sb.Append(Path("M102 48c0-22 52-22 52 0", "none", m.Stroke ?? m.Back, Math.Max(10, m.StrokeWidth)));
         sb.Append(Path(Rect(m.Corner, 34, full ? 74 : 50, 188, 30, Math.Min(m.Radius, 13)), m.Back, m.Stroke, m.StrokeWidth));
+        return sb.ToString();
+    }
+
+    static string Home(Material m, bool small)
+    {
+        var sb = new StringBuilder();
+        var body = Poly(m.Corner, (128, 62, 0), (208, 126, 0), (208, 226, Math.Min(m.Radius, 18)), (48, 226, Math.Min(m.Radius, 18)), (48, 126, 0));
+        Glow(sb, m, body, small);
+        Surface(sb, m, body, small);
+        sb.Append(Path(Rect(m.Corner, 104, 154, 48, 72, Math.Min(m.Radius, 10)), m.Glyph));
+        // Telhado como traço largo, com contorno quando o estilo tem um.
+        const string roof = "M26 130 128 38 230 130";
+        if (m.Stroke is { } s && m.StrokeWidth > 0) sb.Append(Path(roof, "none", s, (small ? 34 : 28) + m.StrokeWidth * 2));
+        sb.Append(Path(roof, "none", m.RoofColor, small ? 34 : 28));
+        return sb.ToString();
+    }
+
+    static string Gallery(Material m, bool small)
+    {
+        var sb = new StringBuilder();
+        var r = Math.Min(m.Radius, 22);
+        sb.Append(Path(Rect(m.Corner, 62, 28, 174, 158, r), m.Back, m.Stroke, m.StrokeWidth));
+        var front = Rect(m.Corner, 20, 66, 176, 162, r);
+        Glow(sb, m, front, small);
+        Surface(sb, m, front, small);
+        sb.Append(Path("M42 198 86 138 114 172 136 148 174 198Z", m.Glyph));
+        sb.Append($"<circle cx=\"142\" cy=\"110\" r=\"{(small ? 18 : 14)}\" fill=\"{m.Glyph}\"/>");
+        return sb.ToString();
+    }
+
+    static string Cloud(Material m, bool small)
+    {
+        var sb = new StringBuilder();
+        // Nos estilos de pixel e chanfro, a nuvem é feita de degraus e cortes retos.
+        var back = m.Corner == Corner.Round ? "M150 60a50 50 0 0 1 48 38a42 42 0 0 1-6 84H110Z" : Poly(m.Corner, (108, 48, 16), (190, 48, 16), (190, 92, 0), (236, 92, 16), (236, 180, 16), (108, 180, 0));
+        var front = m.Corner == Corner.Round ? "M68 212a48 48 0 0 1-6-95.600 62 62 0 0 1 119-9.400 53 53 0 0 1 7 105Z" : Poly(m.Corner, (62, 78, 16), (154, 78, 16), (154, 116, 0), (212, 116, 16), (212, 212, 16), (20, 212, 16), (20, 124, 16), (62, 124, 0));
+        sb.Append(Path(back, m.Back, m.Stroke, m.StrokeWidth));
+        Glow(sb, m, front, small);
+        Surface(sb, m, front, small);
+        sb.Append(Path("M128 192V146M108 164l20-20 20 20", "none", m.Glyph, small ? 18 : 12));
         return sb.ToString();
     }
 

@@ -78,6 +78,8 @@ public static class ThemePackage
         m.Wallpapers = [.. m.Wallpapers.Select((w, i) => Take(w, "wallpapers/", $"{i + 1:00}")).OfType<string>()];
         if (m.Cursors is { } c)
             c.Files = c.Files.Select(i => (i.Key, Path: Take(i.Value, "cursors/", i.Key.ToLowerInvariant()))).Where(i => i.Path is not null).ToDictionary(i => i.Key, i => i.Path!);
+        // Quem abrir em uma versão anterior recebe o aviso certo, e não "ícone desconhecido".
+        if (m.Icons.Keys.Any(IconSlots.AddedIn11.Contains) && (!Version.TryParse(m.MinAppVersion, out var min) || min < new Version(1, 1, 0))) m.MinAppVersion = "1.1.0";
         files = map;
         return m;
     }

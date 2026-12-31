@@ -56,6 +56,8 @@ ptbr.Aberto=O Nexo Themes está aberto. Feche-o e clique em OK para continuar.
 en.Aberto=Nexo Themes is open. Close it and click OK to continue.
 ptbr.Restaurar=Deseja devolver o Windows à aparência original?%n%nSim: restaura ícones, papel de parede, cursores e cores alterados pelo Nexo Themes.%nNão: remove o programa e mantém o tema aplicado.
 en.Restaurar=Do you want Windows back to its original look?%n%nYes: restores the icons, wallpaper, cursors and colors changed by Nexo Themes.%nNo: removes the program and keeps the applied theme.
+ptbr.Reabrir=O ícone padrão das pastas só volta na tela depois que o Explorador for reaberto. Reabrir agora?%n%nA barra de tarefas some por alguns segundos. Se houver cópia de arquivos em andamento, espere terminar antes de escolher Sim.
+en.Reabrir=The default folder icon only comes back on screen after Explorer restarts. Restart it now?%n%nThe taskbar disappears for a few seconds. If files are being copied, wait for them to finish before choosing Yes.
 ptbr.RestaurarFalhou=Alguns itens não puderam ser restaurados. Deseja remover o programa mesmo assim?%n%nEscolha Não para abrir o Nexo Themes e ver a tela Restauração.
 en.RestaurarFalhou=Some items could not be restored. Remove the program anyway?%n%nChoose No to open Nexo Themes and check the Restore page.
 ptbr.Biblioteca=Apagar também seus temas, ícones e imagens salvos no Nexo Themes?
@@ -144,7 +146,7 @@ procedure CurUninstallStepChanged(Etapa: TUninstallStep);
 var
   Codigo: Integer;
   Restaurar: Boolean;
-  Dados: String;
+  Dados, Opcoes, Icone: String;
 begin
   if Etapa <> usUninstall then
     Exit;
@@ -156,7 +158,14 @@ begin
 
   if Restaurar then
   begin
-    if (not Exec(ExpandConstant('{app}\NexoThemes.exe'), '--restaurar-tudo', '', SW_HIDE, ewWaitUntilTerminated, Codigo)) or (Codigo <> 0) then
+    Opcoes := '--restaurar-tudo';
+    { O ícone padrão das pastas só volta na tela com o Explorador reaberto. }
+    if not UninstallSilent then
+      if RegQueryStringValue(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons', '3', Icone) then
+        if Pos('nexothemes', Lowercase(Icone)) > 0 then
+          if MsgBox(CustomMessage('Reabrir'), mbConfirmation, MB_YESNO) = IDYES then
+            Opcoes := Opcoes + ' --reabrir-explorador';
+    if (not Exec(ExpandConstant('{app}\NexoThemes.exe'), Opcoes, '', SW_HIDE, ewWaitUntilTerminated, Codigo)) or (Codigo <> 0) then
     begin
       if not UninstallSilent then
         if MsgBox(CustomMessage('RestaurarFalhou'), mbError, MB_YESNO) = IDNO then

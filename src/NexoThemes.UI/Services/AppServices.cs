@@ -27,6 +27,8 @@ public sealed class AppServices : IDisposable
     public PersonalizationEngine Engine { get; }
     public UpdateService Updater { get; }
     public IDialogs Dialogs { get; set; } = null!;
+    /// <summary>Reabre o Explorador do Windows; devolve falso se a barra de tarefas não voltou.</summary>
+    public Func<bool>? RestartExplorer { get; set; }
 
     readonly SqliteJournal _journal;
     LibraryIndex _index;

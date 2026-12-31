@@ -45,7 +45,7 @@ public sealed class RestoreViewModel : PageViewModel
 
     public static string KindLabel(string kind) => Loc.T(kind switch
     {
-        ChangeKinds.Folder => "Ícone de pasta", ChangeKinds.Drive => "Ícone de unidade", ChangeKinds.DriveAllUsers => "Ícone de unidade (todos os usuários)",
+        ChangeKinds.Folder => "Ícone de pasta", ChangeKinds.AllFolders => "Ícone padrão de pasta", ChangeKinds.Drive => "Ícone de unidade", ChangeKinds.DriveAllUsers => "Ícone de unidade (todos os usuários)",
         ChangeKinds.System => "Ícone do sistema", ChangeKinds.Shortcut => "Ícone de atalho", ChangeKinds.Wallpaper => "Papel de parede",
         ChangeKinds.Cursors => "Cursores", ChangeKinds.Appearance => "Cores do Windows", _ => "Outro",
     });

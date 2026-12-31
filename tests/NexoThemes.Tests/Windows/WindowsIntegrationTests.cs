@@ -143,10 +143,91 @@ public sealed class WindowsIntegrationTests : IDisposable
     }
 
     [WindowsFact]
+    public async Task Todas_as_pastas_e_volta_ao_que_era()
+    {
+        if (!ElevatedDriveIcon.IsElevated) return;
+        const string key = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons";
+        object? Value(string name) { using var k = Registry.LocalMachine.OpenSubKey(key); return k?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames); }
+        var before = new DefaultFolderIconProvider().Capture("all");
+        await Apply(new ChangeRequest(ChangeKinds.AllFolders, "all", "Todas", Req(Icon())));
+        var file = ((string)Value("3")!).Split(',')[0];
+        Assert.True(File.Exists(file));
+        Assert.Equal(Value("3"), Value("4"));
+        Assert.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), file);
+        // Um processo novo lê o ícone padrão como o Explorador lê ao abrir.
+        var folder = Directory.CreateDirectory(_lab.Temp["pasta comum"]).FullName;
+        Assert.Contains(Path.GetFileNameWithoutExtension(file), Fresh(folder), StringComparison.OrdinalIgnoreCase);
+        await Apply(new ChangeRequest(ChangeKinds.AllFolders, "all", "Todas", Req(Icon("#3BA55D"))));
+        Assert.False(File.Exists(file)); // o ícone que saiu de uso é apagado
+        await RestoreAll();
+        Assert.Equal(before, new DefaultFolderIconProvider().Capture("all"));
+
+        // Um valor que já existia volta igual.
+        using (var k = Registry.LocalMachine.CreateSubKey(key)) k.SetValue("3", @"%SystemRoot%\System32\imageres.dll,3", RegistryValueKind.ExpandString);
+        await Apply(new ChangeRequest(ChangeKinds.AllFolders, "all", "Todas", Req(Icon())));
+        await RestoreAll();
+        Assert.Equal(@"%SystemRoot%\System32\imageres.dll,3", Value("3"));
+        Assert.Null(Value("4"));
+        using (var k = Registry.LocalMachine.OpenSubKey(key, true)) k!.DeleteValue("3");
+    }
+
+    /// <summary>Local do ícone que um processo recém-aberto resolve para a pasta.</summary>
+    static string Fresh(string folder)
+    {
+        const string script = """
+            Add-Type @'
+            using System; using System.Runtime.InteropServices;
+            public class S {
+              [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct File { public IntPtr h; public int i; public uint a; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string t; }
+              [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct Stock { public int cb; public IntPtr h; public int a; public int b; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name; }
+              [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SHGetFileInfo(string p, uint a, ref File f, int c, uint flags);
+              [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHGetStockIconInfo(int id, uint flags, ref Stock s);
+              public static string Read(string p) {
+                var f = new File(); SHGetFileInfo(p, 0, ref f, Marshal.SizeOf(f), 0x1000);
+                var s = new Stock(); s.cb = Marshal.SizeOf(s); SHGetStockIconInfo(3, 0, ref s);
+                return f.Name + "|" + s.Name; } }
+            '@
+            [S]::Read($env:PASTA)
+            """;
+        var start = new System.Diagnostics.ProcessStartInfo("powershell.exe") { RedirectStandardOutput = true, UseShellExecute = false, ArgumentList = { "-NoProfile", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) } };
+        start.Environment["PASTA"] = folder;
+        using var p = System.Diagnostics.Process.Start(start)!;
+        var text = p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        return text;
+    }
+
+    [WindowsFact]
+    public async Task Inicio_galeria_e_nuvem()
+    {
+        // Registra uma nuvem do mesmo jeito que o OneDrive da empresa se registra.
+        const string id = "{5b1d7a3e-9c42-4f0e-8d56-0a7c4e1b2f93}", space = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\" + id, cls = @"Software\Classes\CLSID\" + id;
+        try
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(space)) k.SetValue("", "OneDrive - Empresa");
+            using (var k = Registry.CurrentUser.CreateSubKey(cls + @"\Instance\InitPropertyBag")) k.SetValue("TargetFolderPath", _lab.Temp.Path);
+            Assert.Contains(_windows.CloudItems(), c => c.Key == "cloud:" + id && c.Name == "OneDrive - Empresa");
+            Assert.Equal(Environment.OSVersion.Version.Build >= 22621, _windows.HasNavigationItem("gallery"));
+            var icon = Icon();
+            string[] keys = [.. new[] { "home", "gallery" }.Where(_windows.HasNavigationItem), "cloud:" + id];
+            await Apply([.. keys.Select(k => new ChangeRequest(ChangeKinds.System, k, k, Json.Write(new SystemIconRequest(new() { [""] = icon }))))]);
+            using (var k = Registry.CurrentUser.OpenSubKey($@"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{id}\DefaultIcon")) Assert.Equal(icon + ",0", k!.GetValue(""));
+            await RestoreAll();
+            using (var k = Registry.CurrentUser.OpenSubKey($@"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{id}\DefaultIcon")) Assert.Null(k);
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(space, false);
+            Registry.CurrentUser.DeleteSubKeyTree(cls, false);
+        }
+    }
+
+    [WindowsFact]
     public void Processo_elevado_recusa_argumentos_estranhos()
     {
         Assert.Null(ElevatedDriveIcon.TryRun(["--outra-coisa"]));
-        foreach (var args in new string[][] { [ElevatedDriveIcon.SetVerb, "CC", "x"], [ElevatedDriveIcon.SetVerb, @"..\C", "x"], [ElevatedDriveIcon.SetVerb], [ElevatedDriveIcon.SetVerb, "C", @"C:\Windows\explorer.exe"] })
+        foreach (var args in new string[][] { [ElevatedDriveIcon.SetVerb, "CC", "x"], [ElevatedDriveIcon.SetVerb, @"..\C", "x"], [ElevatedDriveIcon.SetVerb], [ElevatedDriveIcon.SetVerb, "C", @"C:\Windows\explorer.exe"],
+            [ElevatedDriveIcon.SetFoldersVerb], [ElevatedDriveIcon.SetFoldersVerb, @"C:\Windows\explorer.exe"], [ElevatedDriveIcon.ClearFoldersVerb], [ElevatedDriveIcon.ClearFoldersVerb, "-"] })
             Assert.NotEqual(0, ElevatedDriveIcon.TryRun(args));
     }
 

@@ -48,6 +48,11 @@ public interface IWindowsEnvironment
 {
     WindowsVersionInfo Version { get; }
     IReadOnlyList<KnownFolderInfo> KnownFolders();
+    /// <summary>Outras pastas do perfil que têm ícone próprio: Contatos, Favoritos, Links, Jogos Salvos...</summary>
+    IReadOnlyList<KnownFolderInfo> OtherProfileFolders();
+    IReadOnlyList<CloudItem> CloudItems();
+    /// <summary>Se o Explorador tem Início e Galeria na barra lateral (Windows 11).</summary>
+    bool HasNavigationItem(string systemKey);
     IReadOnlyList<DriveDescription> Drives();
     IReadOnlyList<ShortcutInfo> DesktopShortcuts();
     IReadOnlyList<MonitorInfo> Monitors();

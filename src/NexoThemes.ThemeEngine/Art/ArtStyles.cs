@@ -12,6 +12,8 @@ sealed class Material
     public string Defs = "";
     public required string Front, Back, Glyph, GlyphCut;
     public string? Stroke;
+    /// <summary>Cor do telhado do ícone Início; um traço não aceita bem o degradê da superfície de trás.</summary>
+    public string RoofColor = "";
     public double StrokeWidth;
     public Corner Corner = Corner.Round;
     public double Radius = 18;
@@ -55,6 +57,14 @@ public static class ArtStyles
     }
 
     internal static Material Create(string style, ThemePalette p, bool small)
+    {
+        var m = Build(style, p, small);
+        // Nos estilos em que a parte de trás quase some no escuro, o telhado usa a cor de destaque.
+        m.RoofColor = style is "midnight" or "cyber" or "neon" or "carbon" ? m.Glyph : p.Secondary.ToHex();
+        return m;
+    }
+
+    static Material Build(string style, ThemePalette p, bool small)
     {
         Rgb front = p.Primary, back = p.Secondary, accent = Readable(p.Accent, p.Primary);
         string Hex(Rgb c) => c.ToHex();

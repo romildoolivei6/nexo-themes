@@ -125,11 +125,28 @@ public sealed class MainViewModel : ObservableObject
             });
             var result = await work(progress);
             Summarize(result, success, undo);
+            await OfferExplorerRestartAsync(result);
             return result;
         }
         catch (Exception e) { Report(e); return null; }
         finally { Busy = false; if (Page is { } p) await Refresh(p); }
     }
+
+    /// <summary>O ícone padrão de pasta, Início, Galeria e nuvens só mudam na tela quando o Explorador é reaberto.</summary>
+    async Task OfferExplorerRestartAsync(OperationResult r)
+    {
+        if (Services.RestartExplorer is not { } restart || !r.Items.Any(i => i.Success && NeedsRestart(i.Kind, i.Key))) return;
+        // Reaplicar o que já estava em vigor não muda nada na tela.
+        if (r.OperationId is { } op && !Services.Engine.Journal.Changes(op).Any(c => NeedsRestart(c.Kind, c.Key) && c.Before != c.After)) return;
+        if (!Services.Dialogs.Confirm(Loc.T("Reabrir o Explorador?"),
+            Loc.T("O novo ícone aparece em todas as pastas depois que o Explorador for reaberto. A barra de tarefas some por alguns segundos e as pastas abertas voltam em seguida. Se houver cópia de arquivos em andamento, espere terminar. Sem reabrir, a mudança aparece quando você reiniciar o computador."),
+            Loc.T("Reabrir agora"))) return;
+        BusyText = Loc.T("Reabrindo o Explorador");
+        if (!await Task.Run(restart)) Notice = new(NoticeKind.Warning, Loc.T("O Explorador não reabriu sozinho. Pressione Ctrl+Shift+Esc, escolha Executar nova tarefa e digite explorer."));
+    }
+
+    static bool NeedsRestart(string kind, string key) =>
+        kind == ChangeKinds.AllFolders || kind == ChangeKinds.System && (key is "home" or "gallery" || key.StartsWith("cloud:", StringComparison.Ordinal));
 
     async Task Refresh(PageViewModel p)
     {

@@ -56,5 +56,5 @@ Na versão portátil, a biblioteca e as configurações ficam em `Dados`, ao lad
 - **SQLite do Windows:** `winsqlite3.dll` existe em todo Windows 10 e 11, então não há biblioteca nativa extra.
 - **Skia:** garante SVG e WebP em qualquer instalação, sem depender de codecs da Microsoft Store.
 - **Arte por código:** os ícones são SVG gerados por estilo e paleta. É isso que permite trocar a cor de uma pasta.
-- **Elevação:** o aplicativo roda sem administrador. Só o ícone de unidade para todos os usuários abre um processo elevado, que aceita dois comandos fixos.
+- **Elevação:** o aplicativo roda sem administrador. Só o ícone padrão de pasta e o ícone de unidade para todos os usuários abrem um processo elevado, que aceita quatro comandos fixos e valida os argumentos.
 - **Tradução:** o texto em português é a própria chave. O inglês está em `src/NexoThemes.Core/Localization/en-US.json`, e um teste acusa qualquer texto sem tradução.

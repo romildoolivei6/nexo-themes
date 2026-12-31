@@ -126,6 +126,11 @@ public sealed class IconsViewModel : PageViewModel
             if (folders.Count == 0) return;
             await main.RunAsync(Loc.T("Aplicando"), async p => await s.Engine.ApplyAsync(Loc.T("{0} pastas", folders.Count), await Task.Run(() => folders.Select(f => s.Planner.Folder(f, icon)).ToList()), null, p), Loc.T("Ícone aplicado."));
         }, Selected);
+        UseOnAllFolders = new(() => main.RunAsync(Loc.T("Aplicando"), async p =>
+        {
+            var icon = Browser.Selected!.Path;
+            return await s.Engine.ApplyAsync(Loc.T("Todas as pastas"), await Task.Run(() => new[] { s.Planner.AllFolders(icon) }), null, p);
+        }, Loc.T("Ícone aplicado.")), Selected);
         Delete = new(async () =>
         {
             var e = Browser.Selected!;
@@ -141,7 +146,7 @@ public sealed class IconsViewModel : PageViewModel
         ChangeSystem = Command.Of<SystemIconItem>(async i =>
         {
             if (s.Dialogs.PickIcon(i.Label, IconCategory.System) is not { } icon) return;
-            await main.RunAsync(Loc.T("Aplicando"), _ => s.Engine.ApplyAsync(i.Label, [s.Planner.SystemIcon(i.Key, new() { [i.Value] = icon })]), Loc.T("Ícone alterado: {0}.", i.Label));
+            await main.RunAsync(Loc.T("Aplicando"), _ => s.Engine.ApplyAsync(i.Label, [s.Planner.SystemIcon(i.Key, new() { [i.Value] = icon }, i.Key.StartsWith("cloud:", StringComparison.Ordinal) ? i.Label : null)]), Loc.T("Ícone alterado: {0}.", i.Label));
         });
         RestoreSystem = Command.Of<SystemIconItem>(i => main.RunAsync(Loc.T("Restaurando"), _ => s.Engine.RestoreItemAsync(ChangeKinds.System, i.Key), Loc.T("Ícone original restaurado."), undo: false), i => i.Customized);
         ChangeShortcut = Command.Of<ShortcutItem>(async i =>
@@ -167,6 +172,7 @@ public sealed class IconsViewModel : PageViewModel
     public IReadOnlyList<Option<string>> TileStyles { get; }
     public Option<string> TileStyle { get => _tileStyle; set { if (value is not null) Set(ref _tileStyle, value); } }
     public Command UseOnFolders { get; }
+    public Command UseOnAllFolders { get; }
     public Command Delete { get; }
     public Command SaveAs { get; }
     public Command ChangeSystem { get; }
@@ -182,16 +188,18 @@ public sealed class IconsViewModel : PageViewModel
         {
             case 0: await Browser.LoadAsync(); break;
             case 1:
-                System = await Task.Run(() => new[] { ("thispc", ""), ("recycle", "empty"), ("recycle", "full"), ("network", ""), ("userfiles", "") }.Select(x =>
+                System = await Task.Run(() => new (string, string, string?)[] { ("thispc", "", null), ("recycle", "empty", null), ("recycle", "full", null), ("network", "", null), ("userfiles", "", null) }
+                    .Concat(new[] { "home", "gallery" }.Where(s.Windows.HasNavigationItem).Select(k => (k, "", (string?)null)))
+                    .Concat(s.Windows.CloudItems().Select(c => (c.Key, "", (string?)c.Name))).Select(x =>
                 {
-                    var (key, value) = x;
+                    var (key, value, name) = x;
                     // Várias mudanças podem ter tocado só um dos dois ícones da Lixeira; vale a mais recente de cada um.
                     var custom = s.Engine.Journal.Current(ChangeKinds.System, key);
                     string? file = null;
                     if (custom?.After is { } after)
                         file = Json.Read<WindowsIntegrationSnapshot>(after).Items.FirstOrDefault(i => i.Name == value && i.Exists)?.Data?.Split(',')[0];
                     object? icon = file is not null && File.Exists(file) ? file : value == "full" ? null : s.Windows.ShellIconPng(key, 96);
-                    return new SystemIconItem(key, value, value switch { "empty" => Loc.T("Lixeira vazia"), "full" => Loc.T("Lixeira cheia"), _ => ThemeEngine.ThemePlanner.SystemLabel(key) }, icon, custom is not null);
+                    return new SystemIconItem(key, value, value switch { "empty" => Loc.T("Lixeira vazia"), "full" => Loc.T("Lixeira cheia"), _ => name ?? ThemeEngine.ThemePlanner.SystemLabel(key) }, icon, custom is not null);
                 }).ToList());
                 break;
             default:

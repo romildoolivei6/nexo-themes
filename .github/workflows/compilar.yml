@@ -46,11 +46,12 @@ jobs:
           ./build/capturas.ps1 -App $app -Destino artifacts\capturas
           ./build/capturas.ps1 -App $app -Destino artifacts\capturas-claro -Tema Light
           # Aplica um tema pela interface; a etapa seguinte confere se o desinstalador devolve tudo.
-          function Estado { (Get-ItemProperty 'HKCU:\Control Panel\Cursors').Arrow; (Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper; Test-Path 'HKCU:\Software\Classes\Applications\Explorer.exe\Drives\C'; (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue).AppsUseLightTheme }
+          function Estado { (Get-ItemProperty 'HKCU:\Control Panel\Cursors').Arrow; (Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper; Test-Path 'HKCU:\Software\Classes\Applications\Explorer.exe\Drives\C'; (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue).AppsUseLightTheme; "Pasta: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons' -ErrorAction SilentlyContinue).'3')" }
           Estado | Set-Content "$env:RUNNER_TEMP\antes.txt"
           ./build/capturas.ps1 -App $app -Destino artifacts\capturas -Aplicar aurora
           Estado | Set-Content "$env:RUNNER_TEMP\durante.txt"
           if (-not (Compare-Object (Get-Content "$env:RUNNER_TEMP\antes.txt") (Get-Content "$env:RUNNER_TEMP\durante.txt"))) { throw 'O tema não alterou o Windows.' }
+          if (-not ((Get-Content "$env:RUNNER_TEMP\durante.txt") -match 'Pasta: .*NexoThemes')) { throw 'O ícone padrão das pastas não mudou.' }
       - name: Desinstalar e conferir
         if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
         shell: pwsh
@@ -59,10 +60,11 @@ jobs:
           $s = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/RESTAURAR' -Wait -PassThru
           Start-Sleep 3
           if ($s.ExitCode) { throw "Desinstalador: código $($s.ExitCode)" }
-          function Estado { (Get-ItemProperty 'HKCU:\Control Panel\Cursors').Arrow; (Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper; Test-Path 'HKCU:\Software\Classes\Applications\Explorer.exe\Drives\C'; (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue).AppsUseLightTheme }
+          function Estado { (Get-ItemProperty 'HKCU:\Control Panel\Cursors').Arrow; (Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper; Test-Path 'HKCU:\Software\Classes\Applications\Explorer.exe\Drives\C'; (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction SilentlyContinue).AppsUseLightTheme; "Pasta: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons' -ErrorAction SilentlyContinue).'3')" }
           Estado | Set-Content "$env:RUNNER_TEMP\depois.txt"
           'Antes:'; Get-Content "$env:RUNNER_TEMP\antes.txt"; 'Com o tema:'; Get-Content "$env:RUNNER_TEMP\durante.txt"; 'Depois de desinstalar:'; Get-Content "$env:RUNNER_TEMP\depois.txt"
           if (Compare-Object (Get-Content "$env:RUNNER_TEMP\antes.txt") (Get-Content "$env:RUNNER_TEMP\depois.txt")) { throw 'O desinstalador não devolveu o estado original.' }
+          if (Test-Path "$env:ProgramData\NexoThemes") { throw 'Sobrou uma pasta em ProgramData.' }
           if (Test-Path "$dir\NexoThemes.exe") { throw 'O programa continua instalado.' }
           if (Test-Path 'HKCU:\Software\Classes\NexoThemes.Tema') { throw 'A associação de arquivos não foi removida.' }
       - name: Guardar capturas

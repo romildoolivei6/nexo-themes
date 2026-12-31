@@ -52,6 +52,12 @@ function Foto($nome, $espera) {
 if ($Aplicar) {
     # Clica no botão da janela, como uma pessoa faria.
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    # Pasta com nomes comuns, aberta antes, para conferir se volta depois que o Explorador reabre.
+    $comuns = Join-Path $env:USERPROFILE 'Projetos'
+    '01. Cursos', '02. Contratos', '03. Laudos', '04. Fotos da obra', '05. Notas fiscais' | ForEach-Object { New-Item (Join-Path $comuns $_) -ItemType Directory -Force | Out-Null }
+    Set-Content (Join-Path $comuns '01. Cursos\leia.txt') 'conteúdo'
+    Start-Process explorer.exe $comuns
+    Start-Sleep 5
     Start-Process $App -ArgumentList '--pagina', "tema:$Aplicar" -Wait
     Start-Sleep 6
     $janela = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
@@ -62,7 +68,25 @@ if ($Aplicar) {
         $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     }
     Clicar 'Aplicar tema'
-    Foto 'aplicado' 9000
+    # O aviso abre em uma janela própria, depois que o tema termina de ser aplicado.
+    $raiz = [System.Windows.Automation.AutomationElement]::RootElement
+    $doApp = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $p.Id
+    $nome = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Reabrir agora'
+    $reabrir = $null
+    for ($i = 0; $i -lt 90 -and -not $reabrir; $i++) {
+        Start-Sleep 1
+        foreach ($w in $raiz.FindAll([System.Windows.Automation.TreeScope]::Children, $doApp)) { if (-not $reabrir) { $reabrir = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $nome) } }
+    }
+    if (-not $reabrir) { throw 'O aviso para reabrir o Explorador não apareceu.' }
+    Foto 'reabrir' 500
+    $antes = (Get-Process explorer).Id
+    $reabrir.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Start-Sleep 14
+    $agora = Get-Process explorer -ErrorAction SilentlyContinue
+    if (-not $agora -or ($agora.Id | Where-Object { $_ -in $antes })) { throw 'O Explorador não foi reaberto.' }
+    $voltou = @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*Projetos' }).Count
+    if ($voltou -ne 1) { throw "A pasta aberta deveria voltar uma vez; voltou $voltou." }
+    Foto 'aplicado' 1000
     Start-Process $App -ArgumentList '--pagina', 'inicio' -Wait
     Foto 'aplicado-inicio' 4000
     Start-Process $App -ArgumentList '--pagina', 'restauracao' -Wait
@@ -70,12 +94,19 @@ if ($Aplicar) {
     [Janela]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
     (New-Object -ComObject Shell.Application).MinimizeAll()
     Start-Sleep 1
+    function Tela($nome) {
+        $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
+        $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+        $bmp.Save((Join-Path (Resolve-Path $Destino) "$nome.png"))
+    }
     Start-Process explorer.exe $env:USERPROFILE
     Start-Sleep 7
-    $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $bmp = New-Object System.Drawing.Bitmap $tela.Width, $tela.Height
-    $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-    $bmp.Save((Join-Path (Resolve-Path $Destino) 'aplicado-windows.png'))
+    Tela 'aplicado-windows'
+    (New-Object -ComObject Shell.Application).MinimizeAll()
+    Start-Process explorer.exe $comuns
+    Start-Sleep 6
+    Tela 'aplicado-pastas'
     $p.CloseMainWindow() | Out-Null
     if (-not $p.WaitForExit(8000)) { $p.Kill() }
     $registro = Get-ChildItem (Join-Path $dados 'Registros') -Filter *.log | Get-Content

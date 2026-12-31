@@ -117,8 +117,9 @@ public sealed class ThemeDetailViewModel : PageViewModel
         Components =
         [
             C(ThemeComponents.Folders, "Ícones de pastas", "Documentos, Downloads, Imagens e as demais pastas do usuário", Icons("folder.")),
+            C(ThemeComponents.AllFolders, "Todas as pastas do computador", "Pastas comuns em qualquer disco ou rede. O Windows pede permissão de administrador uma vez", m.Icons.ContainsKey("folder.generic")),
             C(ThemeComponents.Drives, "Ícones de unidades", "Discos, pendrives e unidades de rede conectados agora", Icons("drive.")),
-            C(ThemeComponents.System, "Ícones do sistema", "Este Computador, Lixeira, Rede e Arquivos do usuário", Icons("system.")),
+            C(ThemeComponents.System, "Ícones do sistema", "Este Computador, Lixeira, Rede, Início, Galeria, OneDrive e Arquivos do usuário", Icons("system.")),
             C(ThemeComponents.Shortcuts, "Atalhos da área de trabalho", "Moldura do tema atrás do ícone original", m.ShortcutTiles, false),
             C(ThemeComponents.Wallpaper, "Papel de parede", "Em todos os monitores", m.Wallpapers.Count > 0),
             C(ThemeComponents.Cursors, "Cursores", "Conjunto completo do ponteiro do mouse", m.Cursors is { Files.Count: > 0 }),

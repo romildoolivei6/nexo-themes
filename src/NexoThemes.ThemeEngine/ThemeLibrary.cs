@@ -15,7 +15,7 @@ public sealed class ThemeLibrary(AppPaths paths, string assetsFolder, IconFactor
 {
     const string Kind = "theme";
     /// <summary>Aumente quando a arte mudar, para refazer o cache.</summary>
-    const int ArtVersion = 1;
+    const int ArtVersion = 2;
 
     readonly Lock _gate = new();
     readonly Dictionary<string, Theme> _builtIn = [];

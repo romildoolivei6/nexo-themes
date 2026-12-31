@@ -18,9 +18,10 @@ As imagens são do aplicativo em execução. [Mais telas](docs/capturas).
 
 ## O que faz
 
-- **Pastas:** escolha estilo, cor e símbolo e aplique em uma ou em centenas de pastas.
+- **Todas as pastas:** cada tema troca o ícone padrão de pasta do Windows, em qualquer disco ou rede.
+- **Pastas escolhidas:** estilo, cor e símbolo próprios, em uma ou em centenas de pastas.
 - **Discos e unidades:** ícone próprio por letra.
-- **Sistema e atalhos:** Este Computador, Lixeira, Rede, Arquivos do usuário e atalhos da área de trabalho.
+- **Sistema e atalhos:** Este Computador, Lixeira, Rede, Início, Galeria, OneDrive, Arquivos do usuário e atalhos da área de trabalho.
 - **Papéis de parede:** por monitor, em coleções ou em apresentação de slides.
 - **Cursores:** 12 conjuntos prontos ou os seus arquivos CUR e ANI.
 - **Cores:** claro ou escuro, destaque e transparência.
@@ -46,6 +47,8 @@ O instalador ainda não tem certificado de assinatura de código. Por isso o Sma
 - O Windows não oferece API pública para o tema claro ou escuro e a cor de destaque. O aplicativo grava as mesmas preferências que a tela Configurações → Cores grava. Algumas partes do sistema podem só acompanhar depois de sair e entrar na conta.
 - Se o fundo original era o Destaque do Windows (Spotlight), a restauração devolve a última imagem, mas a rotação precisa ser religada em Configurações.
 - Atalhos da área de trabalho pública são listados, mas não alterados.
+- O ícone padrão de pasta vale para todos os usuários do computador e exige permissão de administrador. O Explorador só o lê ao abrir, por isso o aplicativo oferece reabri-lo.
+- Pastas que já têm ícone próprio, definido por você ou por outro programa, continuam com ele.
 - O Explorador guarda ícones em cache; às vezes a troca aparece só depois de atualizar a pasta com F5.
 
 A lista completa do que é alterado está em [docs/ALTERACOES-NO-WINDOWS.md](docs/ALTERACOES-NO-WINDOWS.md).

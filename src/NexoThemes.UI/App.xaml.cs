@@ -29,7 +29,8 @@ public partial class App : Application
     /// <list type="bullet">
     /// <item><c>arquivo.nexotheme</c>: importa e mostra o tema.</item>
     /// <item><c>--pagina temas</c>: abre em uma página.</item>
-    /// <item><c>--restaurar-tudo</c>: devolve o Windows ao estado original e encerra (usado pelo desinstalador).</item>
+    /// <item><c>--restaurar-tudo</c>: devolve o Windows ao estado original e encerra (usado pelo desinstalador).
+    /// Com <c>--reabrir-explorador</c>, também reabre o Explorador para as pastas mostrarem o ícone original.</item>
     /// </list>
     /// </summary>
     protected override void OnStartup(StartupEventArgs e)
@@ -43,7 +44,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, x) => _log.Error("Erro fatal", x.ExceptionObject as Exception);
 
-        if (e.Args.Contains("--restaurar-tudo")) { RestoreAndExit(paths); return; }
+        if (e.Args.Contains("--restaurar-tudo")) { RestoreAndExit(paths, e.Args.Contains("--reabrir-explorador")); return; }
 
         _mutex = new Mutex(true, InstanceName + "." + Environment.UserName, out var first);
         if (!first) { SendToFirst(e.Args); Shutdown(); return; }
@@ -65,7 +66,7 @@ public partial class App : Application
         var renderer = new SkiaRenderer();
         IChangeProvider[] providers =
         [
-            new FolderIconProvider(), new DriveIconProvider(), new DriveIconAllUsersProvider(), new SystemIconProvider(),
+            new FolderIconProvider(), new DriveIconProvider(), new DriveIconAllUsersProvider(), new DefaultFolderIconProvider(), new SystemIconProvider(),
             new ShortcutIconProvider(), new WallpaperProvider(paths.Originals), new CursorProvider(), new AppearanceProvider(),
         ];
         return _services = new AppServices(paths, settings, _log!, renderer, new WindowsEnvironment(renderer), providers, Path.Combine(paths.InstallDirectory, "Recursos"));
@@ -75,6 +76,7 @@ public partial class App : Application
     {
         var s = Compose(paths);
         s.Dialogs = new WindowsDialogs(s);
+        s.RestartExplorer = () => ExplorerRestart.Run(s.Log);
         ImageLoader.Icons = s.IconFactory;
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(Loc.Language)));
         Appearance.Initialize(s.Settings.Current.Theme);
@@ -172,7 +174,7 @@ public partial class App : Application
 
     // ---- restauração sem janela --------------------------------------------
 
-    void RestoreAndExit(AppPaths paths)
+    void RestoreAndExit(AppPaths paths, bool reopenExplorer)
     {
         var code = 0;
         try
@@ -184,6 +186,7 @@ public partial class App : Application
                 StartupEntry.Set(false);
                 code = result.Failures.Any(f => f.Outcome is null) ? 2 : 0;
                 _log!.Info($"Restauração completa: {result.Succeeded} de {result.Items.Count}");
+                if (reopenExplorer) ExplorerRestart.Run(_log);
             }
         }
         catch (Exception e) { _log!.Error("Restauração completa", e); code = 1; }

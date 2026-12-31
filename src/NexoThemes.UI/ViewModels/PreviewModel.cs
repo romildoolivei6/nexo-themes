@@ -43,9 +43,16 @@ public sealed class PreviewModel : ObservableObject
             Dark = look.System == AppearanceMode.Dark, AppsDark = look.Apps == AppearanceMode.Dark, Transparency = look.Transparency ?? true, Accent = look.Accent ?? Rgb.Parse("#0078D4"),
             ThisPc = s.Windows.ShellIconPng("thispc", 96), Bin = s.Windows.ShellIconPng("recycle", 96),
             Documents = Icon("folder.documents"), Downloads = Icon("folder.downloads"), Pictures = Icon("folder.pictures"), Music = Icon("folder.music"), Videos = Icon("folder.videos"),
-            Folder = s.Windows.ShellIconPng(s.Paths.Logs, 96), Drive = s.Windows.ShellIconPng(system, 96), Usb = null,
+            Folder = DefaultFolder(s), Drive = s.Windows.ShellIconPng(system, 96), Usb = null,
             Cursor = File.Exists(arrow) ? arrow : null,
         };
+    }
+
+    /// <summary>O Windows guarda o ícone padrão em memória por processo; depois de uma troca, vale o que foi aplicado.</summary>
+    static object? DefaultFolder(AppServices s)
+    {
+        if (s.Engine.Journal.Current(ChangeKinds.AllFolders, "all") is { } c && Json.Read<IconRequest>(c.Desired).Icon is var icon && File.Exists(icon)) return icon;
+        return s.Windows.ShellIconPng(s.Paths.Logs, 96);
     }
 
     /// <summary>Como o Windows ficaria: parte do estado atual e troca só os componentes escolhidos.</summary>
@@ -67,8 +74,7 @@ public sealed class PreviewModel : ObservableObject
             ThisPc = S("system.thispc", current.ThisPc), Bin = S("system.recycle.empty", current.Bin),
             Documents = F("folder.documents", current.Documents), Downloads = F("folder.downloads", current.Downloads), Pictures = F("folder.pictures", current.Pictures),
             Music = F("folder.music", current.Music), Videos = F("folder.videos", current.Videos),
-            // Pastas comuns só mudam quando o usuário as escolhe; a prévia não promete o contrário.
-            Folder = current.Folder,
+            Folder = Has(ThemeComponents.AllFolders) ? t.IconPath("folder.generic") ?? current.Folder : current.Folder,
             Drive = D("drive.system", current.Drive), Usb = D("drive.usb", current.Usb),
             Cursor = arrow is not null && File.Exists(arrow) ? arrow : current.Cursor,
         };

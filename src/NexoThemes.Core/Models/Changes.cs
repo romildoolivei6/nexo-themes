@@ -4,6 +4,8 @@ namespace NexoThemes.Core.Models;
 public static class ChangeKinds
 {
     public const string Folder = "folder-icon";
+    /// <summary>Ícone padrão, usado por toda pasta sem ícone próprio.</summary>
+    public const string AllFolders = "default-folder-icon";
     public const string Drive = "drive-icon";
     public const string DriveAllUsers = "drive-icon-all-users";
     public const string System = "system-icon";

@@ -28,6 +28,8 @@ public sealed class ThemePlanner(IWindowsEnvironment windows, AppliedStore store
         var list = new List<ChangeRequest>();
         var m = theme.Manifest;
         if (components.HasFlag(ThemeComponents.Folders)) list.AddRange(Folders(theme, includeCustomFolders));
+        if (components.HasFlag(ThemeComponents.AllFolders) && theme.IconPath("folder.generic") is { } folder)
+            foreach (var f in windows.OtherProfileFolders()) list.Add(Folder(f.Path, folder, f.Label));
         if (components.HasFlag(ThemeComponents.Drives))
             foreach (var d in windows.Drives().Where(d => d.Media != DriveMedia.Optical))
                 if ((theme.IconPath(DriveSlot(d.Media)) ?? theme.IconPath("drive.hdd")) is { } icon) list.Add(Drive(d, icon, drivesForAllUsers));
@@ -40,6 +42,8 @@ public sealed class ThemePlanner(IWindowsEnvironment windows, AppliedStore store
         if (components.HasFlag(ThemeComponents.Cursors) && m.Cursors is { Files.Count: > 0 } c)
             list.Add(Cursors(c.Name, c.Files.ToDictionary(f => f.Key, f => theme.Resolve(f.Value)).Where(f => File.Exists(f.Value)).ToDictionary()));
         if (components.HasFlag(ThemeComponents.Colors) && m.Appearance is { IsEmpty: false } a) list.Add(Appearance(a));
+        // Por último: é o que abre a confirmação de administrador, e recusá-la não impede o resto.
+        if (components.HasFlag(ThemeComponents.AllFolders) && theme.IconPath("folder.generic") is { } all) list.Add(AllFolders(all));
         return list;
     }
 
@@ -61,7 +65,23 @@ public sealed class ThemePlanner(IWindowsEnvironment windows, AppliedStore store
         if (theme.IconPath("system.recycle.empty") is { } empty) bin["empty"] = empty;
         if (theme.IconPath("system.recycle.full") is { } full) bin["full"] = full;
         if (bin.Count > 0) yield return SystemIcon("recycle", bin);
+        foreach (var key in new[] { "home", "gallery" })
+            if (windows.HasNavigationItem(key) && NewSlot(theme, "system." + key) is { } icon) yield return SystemIcon(key, new() { [""] = icon });
+        if (NewSlot(theme, "system.cloud") is { } cloud)
+            foreach (var c in windows.CloudItems()) yield return SystemIcon(c.Key, new() { [""] = cloud }, c.Name);
     }
+
+    /// <summary>Temas feitos no 1.0 não têm estes ícones; eles são desenhados no estilo e nas cores do próprio tema.</summary>
+    string? NewSlot(Theme theme, string slot)
+    {
+        if (theme.IconPath(slot) is { } ready) return ready;
+        var m = theme.Manifest;
+        if (!Version.TryParse(m.MinAppVersion, out var min) || min >= new Version(1, 1, 0) || !m.Icons.Keys.Any(k => k.StartsWith("system.", StringComparison.Ordinal))) return null;
+        return store.Persist(icons.FromSvg(small => IconArt.Slot(slot, m.ArtStyle, m.Palette, small)), ".ico");
+    }
+
+    public ChangeRequest AllFolders(string icon) =>
+        new(ChangeKinds.AllFolders, "all", Loc.T("Todas as pastas"), Json.Write(new IconRequest(store.Persist(icon))));
 
     public ChangeRequest Folder(string path, string icon, string? label = null)
     {
@@ -72,12 +92,13 @@ public sealed class ThemePlanner(IWindowsEnvironment windows, AppliedStore store
     public ChangeRequest Drive(DriveDescription d, string icon, bool allUsers) =>
         new(allUsers ? ChangeKinds.DriveAllUsers : ChangeKinds.Drive, d.Letter, $"{d.Name} ({d.Letter}:)", Json.Write(new IconRequest(store.Persist(icon))));
 
-    public ChangeRequest SystemIcon(string key, Dictionary<string, string> values) =>
-        new(ChangeKinds.System, key, SystemLabel(key), Json.Write(new SystemIconRequest(values.ToDictionary(v => v.Key, v => store.Persist(v.Value)))));
+    public ChangeRequest SystemIcon(string key, Dictionary<string, string> values, string? label = null) =>
+        new(ChangeKinds.System, key, label ?? SystemLabel(key), Json.Write(new SystemIconRequest(values.ToDictionary(v => v.Key, v => store.Persist(v.Value)))));
 
     public static string SystemLabel(string key) => Loc.T(key switch
     {
-        "thispc" => "Este Computador", "recycle" => "Lixeira", "network" => "Rede", "userfiles" => "Arquivos do usuário", _ => key,
+        "thispc" => "Este Computador", "recycle" => "Lixeira", "network" => "Rede", "userfiles" => "Arquivos do usuário",
+        "home" => "Início do Explorador", "gallery" => "Galeria", _ => key,
     });
 
     public ChangeRequest Shortcut(ShortcutInfo s, string icon) =>

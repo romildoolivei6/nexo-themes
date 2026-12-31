@@ -8,10 +8,12 @@ dotnet test tests/NexoThemes.Tests
 |---|---|
 | Aplicação de temas | `ThemeTests`, `WindowsIntegrationTests.Tema_completo_aplica_e_volta` |
 | Pastas, unidades, sistema, atalhos | `WindowsIntegrationTests`: confere o ícone que o próprio Explorador resolve |
+| Início, Galeria e nuvens | `Inicio_galeria_e_nuvem`, com uma nuvem registrada como a do OneDrive |
+| Reabertura do Explorador | Etapa "Instalar, abrir e fotografar": confere que ele volta e que a pasta aberta reaparece |
 | Importação e exportação | `PackageTests` |
 | Restauração, desfazer, mudança externa | `EngineTests` |
 | Lote | `Lote_de_120_pastas` |
-| Permissões administrativas | `Unidade_para_todos_os_usuarios`, `Processo_elevado_recusa_argumentos_estranhos` |
+| Permissões administrativas | `Todas_as_pastas_e_volta_ao_que_era`, `Unidade_para_todos_os_usuarios`, `Processo_elevado_recusa_argumentos_estranhos` |
 | Arquivos inválidos e pacotes maliciosos | `PackageTests`, `IconTests` |
 | Vários monitores | `Um_monitor_por_vez_nao_mexe_nos_outros` (lógica, com dois monitores simulados) |
 | Espaços e caracteres especiais | Todos os testes usam uma pasta temporária com espaço, acento, `&` e colchetes |
@@ -27,6 +29,6 @@ O GitHub oferece Windows Server, não Windows 10 ou 11. O Server 2025 tem o núc
 
 - dois monitores com imagens diferentes e apresentação de slides;
 - pendrive e unidade de rede;
-- confirmação do UAC no ícone para todos os usuários;
+- confirmação do UAC ao aplicar em todas as pastas, aceitando e recusando;
 - mudança de claro para escuro com aplicativos abertos;
 - desinstalação com as respostas Sim e Não.

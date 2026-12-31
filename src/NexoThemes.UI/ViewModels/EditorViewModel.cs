@@ -26,7 +26,7 @@ public sealed class EditorViewModel : PageViewModel
     string? _cover;
     Option<string> _style;
     Rgb _color, _accent;
-    bool _dark, _transparency, _useColors, _shortcutTiles, _drawing, _loaded;
+    bool _dark, _transparency, _useColors, _shortcutTiles, _drawing, _loaded, _completing;
     Option<string> _cursorSet;
     Option<WallpaperPosition> _position;
     int _minutes;
@@ -57,7 +57,10 @@ public sealed class EditorViewModel : PageViewModel
         Positions = [new(WallpaperPosition.Fill, Loc.T("Preencher")), new(WallpaperPosition.Fit, Loc.T("Ajustar")), new(WallpaperPosition.Stretch, Loc.T("Estender")),
             new(WallpaperPosition.Center, Loc.T("Centralizar")), new(WallpaperPosition.Tile, Loc.T("Lado a lado"))];
         _position = Positions.FirstOrDefault(p => p.Value == m?.WallpaperPosition) ?? Positions[0];
-        foreach (var slot in IconSlots.All) Slots.Add(new(slot, editing?.IconPath(slot.Id)) { Pinned = editing is not null });
+        // Temas do 1.0 ganham os ícones que ainda não existiam, no mesmo estilo.
+        var old = m is not null && Version.TryParse(m.MinAppVersion, out var min) && min < new Version(1, 1, 0);
+        _completing = old;
+        foreach (var slot in IconSlots.All) Slots.Add(new(slot, editing?.IconPath(slot.Id)) { Pinned = editing is not null && !(old && IconSlots.AddedIn11.Contains(slot.Id)) });
         foreach (var w in editing?.WallpaperPaths ?? []) Wallpapers.Add(w);
         CursorSets.Add(_cursorSet = new("", Loc.T("Não incluir")));
         if (m?.Cursors is { Files.Count: > 0 } c) { CursorSets.Add(new("atual", c.Name)); _cursorSet = CursorSets[1]; }
@@ -132,7 +135,7 @@ public sealed class EditorViewModel : PageViewModel
         _current = current;
         Gallery = gallery;
         Raise(nameof(Gallery));
-        if (_editing is null) await DrawAsync();
+        if (_editing is null || _completing) await DrawAsync();
         UpdatePreview();
         var sets = await Task.Run(() => s.Cursors.User().Concat(s.Cursors.BuiltIn()).ToList());
         _cursorFiles = sets.ToDictionary(x => x.Id);
@@ -179,6 +182,7 @@ public sealed class EditorViewModel : PageViewModel
     {
         var m = _editing?.Manifest.Clone() ?? new ThemeManifest();
         m.Name = Name.Trim();
+        m.MinAppVersion = "1.1.0";
         m.Description = Description.Trim();
         m.Author = Author.Trim();
         m.License = new() { Name = License.Trim(), Url = m.License.Name == License.Trim() ? m.License.Url : null };

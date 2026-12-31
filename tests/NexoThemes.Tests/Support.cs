@@ -68,6 +68,12 @@ public sealed class FakeWindows : IWindowsEnvironment
     public WallpaperState Wallpaper { get; set; } = new() { Monitors = [new("M1", ""), new("M2", "")] };
     public byte[]? Icon { get; set; }
     public IReadOnlyList<KnownFolderInfo> KnownFolders() => Folders;
+    public List<KnownFolderInfo> OtherFolders { get; } = [];
+    public List<CloudItem> Clouds { get; } = [];
+    public bool Windows11 { get; set; }
+    public IReadOnlyList<KnownFolderInfo> OtherProfileFolders() => OtherFolders;
+    public IReadOnlyList<CloudItem> CloudItems() => Clouds;
+    public bool HasNavigationItem(string systemKey) => Windows11;
     public IReadOnlyList<DriveDescription> Drives() => DriveList;
     public IReadOnlyList<ShortcutInfo> DesktopShortcuts() => Shortcuts;
     public IReadOnlyList<MonitorInfo> Monitors() => [new("M1", "Monitor 1", 0, 0, 1920, 1080, null), new("M2", "Monitor 2", 1920, 0, 2560, 1440, null)];

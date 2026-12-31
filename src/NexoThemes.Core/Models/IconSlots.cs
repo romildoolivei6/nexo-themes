@@ -31,7 +31,13 @@ public static class IconSlots
         new("system.recycle.full", "Lixeira cheia", IconCategory.System),
         new("system.network", "Rede", IconCategory.System),
         new("system.userfiles", "Arquivos do usuário", IconCategory.System),
+        new("system.home", "Início do Explorador", IconCategory.System),
+        new("system.gallery", "Galeria", IconCategory.System),
+        new("system.cloud", "OneDrive e outras nuvens", IconCategory.System),
     ];
+
+    /// <summary>Posições que não existiam no 1.0; pacotes que as usam pedem a versão 1.1.</summary>
+    public static readonly IReadOnlySet<string> AddedIn11 = new HashSet<string> { "system.home", "system.gallery", "system.cloud" };
 
     static readonly Dictionary<string, IconSlot> ById = All.ToDictionary(s => s.Id);
     public static bool Exists(string id) => ById.ContainsKey(id);

@@ -104,5 +104,7 @@ public sealed class Theme
 public enum ThemeComponents
 {
     None = 0, Folders = 1, Drives = 2, System = 4, Shortcuts = 8, Wallpaper = 16, Cursors = 32, Colors = 64,
-    All = Folders | Drives | System | Shortcuts | Wallpaper | Cursors | Colors,
+    /// <summary>Ícone padrão de pasta do Windows, em todas as pastas do computador.</summary>
+    AllFolders = 128,
+    All = Folders | Drives | System | Shortcuts | Wallpaper | Cursors | Colors | AllFolders,
 }

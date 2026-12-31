@@ -16,7 +16,8 @@
                 <Button Style="{StaticResource Star}" DataContext="{Binding Browser.Selected}" Command="{Binding DataContext.Browser.ToggleFavorite, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="{s:T 'Excluir da biblioteca'}" Command="{Binding Delete}" />
                 <Button Content="{s:T 'Salvar como ICO'}" Command="{Binding SaveAs}" Margin="6,0,8,0" />
-                <Button Content="{s:T 'Usar em pastas'}" Style="{StaticResource Accent}" Command="{Binding UseOnFolders}" />
+                <Button Content="{s:T 'Usar em pastas'}" Command="{Binding UseOnFolders}" Margin="0,0,8,0" />
+                <Button Content="{s:T 'Usar em todas as pastas'}" Style="{StaticResource Accent}" Command="{Binding UseOnAllFolders}" />
               </StackPanel>
               <StackPanel VerticalAlignment="Center" Margin="16,0">
                 <TextBlock Text="{Binding Browser.Selected.Name}" Style="{StaticResource Strong}" />

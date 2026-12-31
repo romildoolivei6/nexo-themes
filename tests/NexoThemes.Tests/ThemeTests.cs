@@ -39,6 +39,29 @@ public class ThemeTests
     }
 
     [Fact]
+    public void Todo_tema_alcanca_todas_as_pastas_e_a_barra_lateral()
+    {
+        using var lab = new Lab();
+        lab.Windows.Windows11 = true;
+        lab.Windows.OtherFolders.Add(new("folder.generic", "Contatos", lab.Temp["Contatos"]));
+        lab.Windows.Clouds.Add(new("cloud:{018d5c66-4533-4307-9b53-224de2ed1fe6}", "OneDrive"));
+        lab.Windows.Clouds.Add(new("cloud:{11111111-2222-3333-4444-555555555555}", "OneDrive - Empresa"));
+        // O último é um tema feito no 1.0, que não traz os ícones novos.
+        foreach (var t in lab.Themes.BuiltIn().Select(lab.Themes.Materialize).Append(lab.SampleTheme()))
+        {
+            var plan = lab.Planner.Plan(t, ThemeComponents.All, false, false);
+            Assert.Equal(ChangeKinds.AllFolders, plan[^1].Kind); // recusar o administrador não impede o resto
+            Assert.Contains(plan, r => r.Kind == ChangeKinds.Folder && r.Label == "Contatos");
+            string[] keys = [.. plan.Where(r => r.Kind == ChangeKinds.System).Select(r => r.Key)];
+            Assert.Contains("home", keys);
+            Assert.Contains("gallery", keys);
+            Assert.Equal(2, keys.Count(k => k.StartsWith("cloud:")));
+            Assert.Contains(plan, r => r.Label == "OneDrive - Empresa");
+        }
+        Assert.DoesNotContain(lab.Planner.Plan(lab.SampleTheme(), ThemeComponents.All & ~ThemeComponents.AllFolders, false, false), r => r.Kind == ChangeKinds.AllFolders);
+    }
+
+    [Fact]
     public void Icones_aplicados_ficam_em_pasta_persistente()
     {
         using var lab = new Lab();

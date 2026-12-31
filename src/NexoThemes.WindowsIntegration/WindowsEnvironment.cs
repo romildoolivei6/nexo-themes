@@ -22,6 +22,13 @@ public sealed class WindowsEnvironment(IImageRenderer renderer) : IWindowsEnviro
         [.. NexoThemes.WindowsIntegration.KnownFolders.All.Select(k => (k, Path: Shell.KnownFolder(k.Id))).Where(x => x.Path is not null && Directory.Exists(x.Path))
             .Select(x => new KnownFolderInfo(x.k.Slot, Loc.T(x.k.Label), x.Path!))];
 
+    public IReadOnlyList<KnownFolderInfo> OtherProfileFolders() =>
+        [.. NexoThemes.WindowsIntegration.KnownFolders.Others.Select(k => (k, Path: Shell.KnownFolder(k.Id))).Where(x => x.Path is not null && Directory.Exists(x.Path))
+            .Select(x => new KnownFolderInfo(x.k.Slot, Loc.T(x.k.Label), x.Path!))];
+
+    public IReadOnlyList<CloudItem> CloudItems() => SystemIconProvider.CloudItems();
+    public bool HasNavigationItem(string systemKey) => SystemIconProvider.IsPresent(systemKey);
+
     public IReadOnlyList<DriveDescription> Drives()
     {
         var system = Path.GetPathRoot(Environment.SystemDirectory)?[..1] ?? "C";
@@ -102,7 +109,7 @@ public sealed class WindowsEnvironment(IImageRenderer renderer) : IWindowsEnviro
 
     public byte[]? ShellIconPng(string pathOrSystemKey, int size)
     {
-        var name = SystemIconProvider.Clsids.TryGetValue(pathOrSystemKey, out var clsid) ? "::" + clsid : pathOrSystemKey;
+        var name = SystemIconProvider.ClsidOf(pathOrSystemKey) is { } clsid ? "::" + clsid : pathOrSystemKey;
         if (Shell.ItemImage(name, size) is not var (w, h, bgra)) return null;
         var opaque = true;
         for (var i = 3; i < bgra.Length && opaque; i += 4) opaque = bgra[i] == 0;
