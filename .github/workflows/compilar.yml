@@ -26,10 +26,16 @@ jobs:
       - name: Inno Setup
         shell: pwsh
         run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-      - name: Testes, aplicativo e instalador
+      - name: Testes
+        run: dotnet test tests/NexoThemes.Tests -c Release --logger "console;verbosity=normal" --logger "trx;LogFileName=resultado.trx"
+      # Uma falha nos testes reprova a compilação, mas não esconde os problemas das etapas seguintes.
+      - name: Aplicativo e instalador
+        id: pacote
+        if: ${{ !cancelled() }}
         shell: pwsh
-        run: ./build/compilar.ps1
+        run: ./build/compilar.ps1 -SemTestes
       - name: Instalar, abrir e fotografar
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
         shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "Resolução mantida: $_" }
@@ -39,6 +45,7 @@ jobs:
           ./build/capturas.ps1 -App $app -Destino artifacts\capturas
           ./build/capturas.ps1 -App $app -Destino artifacts\capturas-claro -Tema Light
       - name: Desinstalar e conferir
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
         shell: pwsh
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\Nexo Themes"
