@@ -149,10 +149,11 @@ public sealed class WindowsIntegrationTests : IDisposable
         Assert.NotEmpty(folders);
         var icon = Icon();
         await Apply([.. folders.Select(f => new ChangeRequest(ChangeKinds.Folder, f.Path, f.Label, Req(icon)))]);
-        // Lido em outro processo: este já guardou os ícones anteriores em memória.
-        Assert.All(folders, f => Assert.True(Fresh(f.Path).Contains(icon, StringComparison.OrdinalIgnoreCase), $"{f.Label}: {Fresh(f.Path)}"));
+        // Lido em outro processo: este já guardou os ícones anteriores em memória. O console troca acentos, então vale só o nome.
+        var name = Path.GetFileName(icon);
+        Assert.All(folders, f => Assert.True(Fresh(f.Path).Contains(name, StringComparison.OrdinalIgnoreCase), $"{f.Label}: {Fresh(f.Path)}"));
         await RestoreAll();
-        Assert.All(folders, f => Assert.False(Fresh(f.Path).Contains(icon, StringComparison.OrdinalIgnoreCase), f.Label));
+        Assert.All(folders, f => Assert.False(Fresh(f.Path).Contains(name, StringComparison.OrdinalIgnoreCase), f.Label));
     }
 
     [WindowsFact]
