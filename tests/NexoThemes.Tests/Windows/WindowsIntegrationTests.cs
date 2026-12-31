@@ -64,8 +64,9 @@ public sealed class WindowsIntegrationTests : IDisposable
     [WindowsFact]
     public async Task Pastas_do_usuario_mudam_no_explorador_e_voltam()
     {
-        var folders = _windows.KnownFolders();
-        Assert.Equal(6, folders.Count);
+        Assert.Equal(6, _windows.KnownFolders().Count);
+        var folders = _windows.KnownFolders().Concat(_windows.OtherProfileFolders()).ToList();
+        Assert.True(folders.Count > 6);
         // Cada pasta é lida na mesma resolução; a imagem precisa mudar para a nossa e depois voltar à original.
         byte[] Look(string path) => _lab.Renderer.DecodeSquare(_windows.ShellIconPng(path, 48)!, 48).Rgba;
         double Distance(byte[] a, byte[] b) => a.Zip(b, (x, y) => Math.Abs(x - y)).Average();

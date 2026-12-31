@@ -22,11 +22,11 @@ static class KnownFolders
         new("folder.desktop", "Área de Trabalho", new("B4BFCC3A-DB2C-424C-B029-7FE99A87C641"), null),
     ];
 
-    /// <summary>Pastas do perfil com ícone próprio no Windows; sem isto, ficariam amarelas no meio das demais.</summary>
+    /// <summary>Pastas do perfil com ícone próprio no Windows; sem isto, ficariam amarelas no meio das demais.
+    /// Favoritos (do antigo Internet Explorer) fica de fora: o Windows ignora tanto o desktop.ini quanto o Registro do usuário.</summary>
     public static readonly IReadOnlyList<Entry> Others =
     [
         new("folder.generic", "Contatos", new("56784854-C6CB-462B-8169-88E350ACB882"), null),
-        new("folder.generic", "Favoritos", new("1777F761-68AD-4D8A-87BD-30B759FA33DD"), null),
         new("folder.generic", "Links", new("BFB9D5E0-C6A9-404C-B2B2-AE6DB6AF4968"), null),
         new("folder.generic", "Jogos Salvos", new("4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4"), null),
         new("folder.generic", "Pesquisas", new("7D1D3A04-DEBB-4115-95CF-2F29DA2920DA"), null),

@@ -5,7 +5,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [1.1.0] - 2026-12-31
 
 - O tema agora vale para todas as pastas do computador, com qualquer um dos temas. O Windows pede permissão de administrador uma vez; se for recusada, o restante do tema é aplicado.
-- Início, Galeria e cada OneDrive da barra lateral também recebem ícone, assim como Contatos, Favoritos, Jogos Salvos e outras pastas do perfil.
+- Início, Galeria e cada OneDrive da barra lateral também recebem ícone, assim como Contatos, Links, Jogos Salvos e outras pastas do perfil.
 - Três ícones novos em cada tema. Temas criados na versão 1.0 os recebem no próprio estilo.
 - Botão "Usar em todas as pastas" na biblioteca de ícones.
 - Depois de aplicar, o aplicativo oferece reabrir o Explorador e traz de volta as pastas que estavam abertas.

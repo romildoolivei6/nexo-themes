@@ -48,6 +48,7 @@ O instalador ainda não tem certificado de assinatura de código. Por isso o Sma
 - Se o fundo original era o Destaque do Windows (Spotlight), a restauração devolve a última imagem, mas a rotação precisa ser religada em Configurações.
 - Atalhos da área de trabalho pública são listados, mas não alterados.
 - O ícone padrão de pasta vale para todos os usuários do computador e exige permissão de administrador. O Explorador só o lê ao abrir, por isso o aplicativo oferece reabri-lo.
+- A pasta Favoritos do perfil, herdada do Internet Explorer, tem ícone fixo no Windows.
 - Pastas que já têm ícone próprio, definido por você ou por outro programa, continuam com ele.
 - O Explorador guarda ícones em cache; às vezes a troca aparece só depois de atualizar a pasta com F5.
 

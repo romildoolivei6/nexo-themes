@@ -86,7 +86,8 @@ if ($Aplicar) {
     if (-not $agora -or ($agora.Id | Where-Object { $_ -in $antes })) { throw 'O Explorador não foi reaberto.' }
     $voltou = @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*Projetos' }).Count
     if ($voltou -ne 1) { throw "A pasta aberta deveria voltar uma vez; voltou $voltou." }
-    Foto 'aplicado' 1000
+    (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { [Janela]::ShowWindow([IntPtr]$_.HWND, 6) | Out-Null }
+    Foto 'aplicado' 1500
     Start-Process $App -ArgumentList '--pagina', 'inicio' -Wait
     Foto 'aplicado-inicio' 4000
     Start-Process $App -ArgumentList '--pagina', 'restauracao' -Wait

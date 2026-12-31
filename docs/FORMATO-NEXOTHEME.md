@@ -27,7 +27,7 @@ cursors/arrow.cur
 | `appearance` | `apps`, `system`, `accent`, `transparency`, `accentOnTitleBars`, `accentOnTaskbar`. Campo ausente significa não alterar |
 | `files` | Lista obrigatória com `path`, `size` e `sha256` de cada arquivo |
 
-**Posições de ícone:** `folder.generic`, `folder.documents`, `folder.downloads`, `folder.pictures`, `folder.music`, `folder.videos`, `folder.desktop`, `folder.projects`, `folder.work`, `drive.system`, `drive.ssd`, `drive.hdd`, `drive.external`, `drive.usb`, `drive.network`, `system.thispc`, `system.recycle.empty`, `system.recycle.full`, `system.network`, `system.userfiles`.
+**Posições de ícone:** `folder.generic`, `folder.documents`, `folder.downloads`, `folder.pictures`, `folder.music`, `folder.videos`, `folder.desktop`, `folder.projects`, `folder.work`, `drive.system`, `drive.ssd`, `drive.hdd`, `drive.external`, `drive.usb`, `drive.network`, `system.thispc`, `system.recycle.empty`, `system.recycle.full`, `system.network`, `system.userfiles`. A partir da versão 1.1: `system.home`, `system.gallery`, `system.cloud`.
 
 **Papéis de cursor:** os nomes do Registro do Windows, como `Arrow`, `Hand`, `Wait` e `SizeNS`.
 
