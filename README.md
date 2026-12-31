@@ -6,6 +6,16 @@ Personalização visual para Windows 10 e 11: ícones, papéis de parede, cursor
 
 O aplicativo usa apenas mecanismos do próprio Windows. Não troca DLLs, não substitui o Explorador, não roda em segundo plano e não precisa de internet nem de conta.
 
+![Windows com o tema Aurora aplicado](docs/capturas/windows-aurora.jpg)
+
+| | |
+|---|---|
+| ![Início](docs/capturas/inicio.jpg) | ![Temas](docs/capturas/temas.jpg) |
+| ![Comparação antes e depois](docs/capturas/tema.jpg) | ![Pastas](docs/capturas/pastas.jpg) |
+| ![Ícones](docs/capturas/icones.jpg) | ![Restauração](docs/capturas/restauracao.jpg) |
+
+As imagens são do aplicativo em execução. [Mais telas](docs/capturas).
+
 ## O que faz
 
 - **Pastas:** escolha estilo, cor e símbolo e aplique em uma ou em centenas de pastas.
@@ -18,6 +28,8 @@ O aplicativo usa apenas mecanismos do próprio Windows. Não troca DLLs, não su
 - **Restauração:** o estado original é guardado antes de cada mudança.
 
 ## Instalar
+
+Baixe em [Releases](https://github.com/romildoolivei6/nexo-themes/releases/latest).
 
 Requisitos: Windows 10 versão 1809 ou mais novo, ou Windows 11, em 64 bits.
 
