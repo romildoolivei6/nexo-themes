@@ -1,0 +1,84 @@
+<UserControl x:Class="NexoThemes.UI.Views.CursorsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NexoThemes.UI.Controls"
+             xmlns:s="clr-namespace:NexoThemes.UI.Services"
+             xmlns:vm="clr-namespace:NexoThemes.UI.ViewModels">
+  <DockPanel Margin="36,28,36,24">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <Button DockPanel.Dock="Right" Content="{s:T 'Criar conjunto de arquivos'}" Command="{Binding New}" />
+      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+    </DockPanel>
+    <Grid>
+      <!-- Conjuntos -->
+      <Grid Visibility="{Binding Creating, Converter={StaticResource Has}, ConverterParameter=nao}">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="400" /></Grid.ColumnDefinitions>
+        <ListBox ItemsSource="{Binding Sets}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource TileItem}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><c:TilePanel MinTile="190" Gap="8" Margin="0,0,8,12" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="8">
+                <Border Height="76" CornerRadius="7">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F2F3F5" Offset="0" /><GradientStop Color="#F2F3F5" Offset="0.5" /><GradientStop Color="#24262B" Offset="0.5" /><GradientStop Color="#24262B" Offset="1" /></LinearGradientBrush></Border.Background>
+                  <UniformGrid Rows="1" Margin="8,0">
+                    <c:Pic Source="{Binding Arrow}" Width="34" Height="34" Decode="64" />
+                    <c:Pic Source="{Binding Hand}" Width="34" Height="34" Decode="64" />
+                    <c:Pic Source="{Binding Wait}" Width="34" Height="34" Decode="64" />
+                    <c:Pic Source="{Binding Arrow}" Width="34" Height="34" Decode="64" />
+                  </UniformGrid>
+                </Border>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" Margin="2,8,0,0" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="20,0,0,0" Padding="20" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{s:T 'Passe o mouse sobre cada um para testar.'}" Style="{StaticResource Caption}" Margin="0,2,0,12" />
+            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Height="62" CornerRadius="7" Margin="3" Background="{DynamicResource HoverBrush}" ToolTip="{Binding Label}" Cursor="{Binding Path, Converter={StaticResource ToCursor}}" AutomationProperties.Name="{Binding Label}">
+                    <c:Pic Source="{Binding Path}" Width="32" Height="32" Decode="64" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="{s:T 'Aplicar cursores'}" Style="{StaticResource Accent}" Command="{Binding Apply}" HorizontalAlignment="Stretch" Margin="0,18,0,8" />
+            <Button Content="{s:T 'Restaurar originais'}" Command="{Binding Restore}" HorizontalAlignment="Stretch" />
+            <Button Content="{s:T 'Excluir conjunto'}" Style="{StaticResource Subtle}" Command="{Binding Delete}" HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="{Binding Selected.Imported, Converter={StaticResource Has}, FallbackValue=Collapsed}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+      <!-- Novo conjunto -->
+      <Border Visibility="{Binding Creating, Converter={StaticResource Has}}" Style="{StaticResource Card}" Padding="24" MaxWidth="760" HorizontalAlignment="Left">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="{s:T 'Nome do conjunto'}" Style="{StaticResource FieldLabel}" />
+            <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Width="320" HorizontalAlignment="Left" AutomationProperties.Name="{s:T 'Nome do conjunto'}" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,16,0,0">
+            <Button Content="{s:T 'Salvar conjunto'}" Style="{StaticResource Accent}" Command="{Binding SaveNew}" />
+            <Button Content="{s:T 'Cancelar'}" Command="{Binding CancelNew}" Margin="8,0,0,0" />
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Draft}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel Margin="0,3,8,3">
+                    <Border Width="42" Height="42" CornerRadius="6" Background="{DynamicResource HoverBrush}"><c:Pic Source="{Binding Path}" Width="28" Height="28" Decode="64" /></Border>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="{s:T 'Remover'}" Command="{Binding DataContext.ClearFile, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                    <Button DockPanel.Dock="Right" Content="{s:T 'Escolher arquivo'}" Command="{Binding DataContext.PickFile, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource Body}" Margin="14,0" VerticalAlignment="Center" />
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

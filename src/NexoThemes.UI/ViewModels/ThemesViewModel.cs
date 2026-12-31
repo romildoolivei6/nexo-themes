@@ -11,6 +11,7 @@ public sealed class ThemeCard(Theme theme, bool favorite) : ObservableObject
     public string Name => Theme.Name;
     public string Description => Theme.Manifest.Description;
     public string? Cover => Theme.CoverPath ?? Theme.WallpaperPaths.FirstOrDefault();
+    public object? Folder { get; init; } = theme.IconPath("folder.generic");
     public ThemePalette Palette => Theme.Manifest.Palette;
     public bool IsUser => Theme.Origin == ThemeOrigin.User;
     public bool Favorite { get => _favorite; set => Set(ref _favorite, value); }
@@ -50,10 +51,19 @@ public sealed class ThemesViewModel : PageViewModel
         _all = await Task.Run(() =>
         {
             var fav = s.Themes.Favorites();
-            return s.Themes.BuiltIn().Concat(s.Themes.User()).Select(t => new ThemeCard(t, fav.Contains(t.Id))).ToList();
+            return s.Themes.BuiltIn().Concat(s.Themes.User()).Select(t => new ThemeCard(t, fav.Contains(t.Id)) { Folder = FolderSample(t) }).ToList();
         });
         Raise(nameof(Cards));
         if (Tab == 1) await Colors.LoadAsync();
+    }
+
+    /// <summary>Amostra da pasta sem esperar a geração do conjunto completo de ícones.</summary>
+    object? FolderSample(Theme t)
+    {
+        if (t.IconPath("folder.generic") is { } ready) return ready;
+        if (t.Origin != ThemeOrigin.BuiltIn) return null;
+        var r = _main.Services.Renderer;
+        return r.EncodePng(r.RenderSvg(ThemeEngine.Art.IconArt.Slot("folder.generic", t.Manifest.ArtStyle, t.Manifest.Palette, false), 160));
     }
 
     public void Open(Theme theme) => _main.Show(new ThemeDetailViewModel(_main, theme));

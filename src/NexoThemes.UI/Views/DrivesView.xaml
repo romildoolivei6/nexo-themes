@@ -1,0 +1,49 @@
+<UserControl x:Class="NexoThemes.UI.Views.DrivesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NexoThemes.UI.Controls"
+             xmlns:s="clr-namespace:NexoThemes.UI.Services"
+             xmlns:vm="clr-namespace:NexoThemes.UI.ViewModels">
+  <DockPanel Margin="36,28,36,24">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="{s:T 'Atualizar lista'}" Command="{Binding Refresh}" />
+      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+    </DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="18,14">
+      <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AllUsers}">
+        <StackPanel>
+          <TextBlock Text="{s:T 'Aplicar para todos os usuários deste computador'}" />
+          <TextBlock Text="{s:T 'O Windows pede permissão de administrador a cada alteração.'}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+        </StackPanel>
+      </CheckBox>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:TilePanel MinTile="340" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}" Padding="18">
+              <DockPanel>
+                <c:Pic Source="{Binding Icon}" Width="68" Height="68" Decode="128" VerticalAlignment="Top" Margin="0,0,18,0" />
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Letter}" Style="{StaticResource Strong}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Strong}" />
+                  </DockPanel>
+                  <TextBlock Text="{Binding Type}" Style="{StaticResource Secondary}" Margin="0,2,0,8" />
+                  <ProgressBar Value="{Binding Used, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.Name="{s:T 'Espaço usado'}" />
+                  <TextBlock Text="{Binding Capacity}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                  <TextBlock Text="{Binding Limitation}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Limitation, Converter={StaticResource Has}}" />
+                  <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button Content="{s:T 'Escolher ícone'}" Command="{Binding DataContext.Choose, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                    <Button Content="{s:T 'Restaurar'}" Style="{StaticResource Subtle}" Margin="6,0,0,0" Visibility="{Binding Customized, Converter={StaticResource Has}}" Command="{Binding DataContext.Restore, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

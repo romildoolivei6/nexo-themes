@@ -44,13 +44,21 @@ public static class Appearance
         if (_palette is not null) merged.Remove(_palette);
         merged.Insert(0, _palette = next);
         IsDark = dark;
-        foreach (Window w in Application.Current.Windows) Dress(w);
+        foreach (Window w in Application.Current.Windows) if (w is Views.MainWindow) Dress(w); else DressDialog(w);
         Changed?.Invoke();
     }
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
     [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(nint window, ref Margins margins);
     [StructLayout(LayoutKind.Sequential)] struct Margins { public int Left, Right, Top, Bottom; }
+
+    /// <summary>Caixas de diálogo têm fundo sólido; só a barra de título acompanha o tema.</summary>
+    public static void DressDialog(Window w)
+    {
+        if (PresentationSource.FromVisual(w) is not HwndSource source || source.Handle == 0) return;
+        var dark = IsDark ? 1 : 0;
+        DwmSetWindowAttribute(source.Handle, 20, ref dark, 4);
+    }
 
     /// <summary>Barra de título escura e, a partir do Windows 11 22H2, fundo Mica. No Windows 10 o fundo é sólido.</summary>
     public static void Dress(Window w)
